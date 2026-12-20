@@ -24,7 +24,7 @@ export function Logo({ tagline = false, href = "/" }: { tagline?: boolean; href?
     <>
       <LogoMark className="h-10 md:h-11 lg:h-13" />
       <span className="flex flex-col leading-[1.15]">
-        <b className="text-[17px] font-extrabold whitespace-nowrap text-action lg:text-xl">{site.name}</b>
+        <b className="text-[17px] font-extrabold whitespace-nowrap text-action lg:text-xl">{site.logoText}</b>
         {tagline && (
           <span className="hidden text-[11px] font-semibold whitespace-nowrap text-body lg:block">
             Ổn áp · Biến áp chính hãng

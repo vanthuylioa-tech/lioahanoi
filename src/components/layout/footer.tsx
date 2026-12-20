@@ -13,7 +13,7 @@ export function Footer() {
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2.5 text-white">
             <LogoMark light className="h-12" />
-            <b className="text-[17px] font-extrabold">{site.name}</b>
+            <b className="text-[17px] font-extrabold">{site.logoText}</b>
           </div>
           <p>
             {site.legalName}. Chuyên ổn áp, biến áp LIOA chính hãng, hàng mới 100% cho gia đình, cửa hàng, nhà
