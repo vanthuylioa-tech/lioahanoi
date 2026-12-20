@@ -6,6 +6,12 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   // mysql.ts đọc file này lúc chạy; khai báo để bản build standalone (Hostinger) chép theo
   outputFileTracingIncludes: { "/**": ["./db/schema.sql"] },
+  experimental: {
+    // Máy build Hostinger chặn kết nối 127.0.0.1, nên Turbopack không chạy PostCSS trong tiến trình con
+    // được (ECONNREFUSED); chạy trong worker thread thì không cần mở cổng. Node 24.13.1 trở lên
+    // Next tự quay về tiến trình con.
+    turbopackPluginRuntimeStrategy: "workerThreads",
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     // Thêm tên miền kho ảnh (S3, Cloudinary…) vào đây nếu ảnh không nằm trong /public
