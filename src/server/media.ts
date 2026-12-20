@@ -16,7 +16,7 @@ import type { MediaKind } from "./repositories/types";
  * Không đặt thì dùng .data/media trong thư mục web (chỉ hợp khi chạy thử trên máy).
  */
 export function mediaRoot() {
-  return path.resolve(process.env.MEDIA_DIR || path.join(process.cwd(), ".data/media"));
+  return path.resolve(process.env.MEDIA_DIR || path.join(/* turbopackIgnore: true */ process.cwd(), ".data/media"));
 }
 
 const MB = 1024 * 1024;

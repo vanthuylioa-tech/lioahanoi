@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // src/middleware.ts xử lý dấu "/" cuối cùng lúc với chuyển hướng URL cũ
+  // src/proxy.ts xử lý dấu "/" cuối cùng lúc với chuyển hướng URL cũ
   skipTrailingSlashRedirect: true,
   // mysql.ts đọc file này lúc chạy; khai báo để bản build standalone (Hostinger) chép theo
   outputFileTracingIncludes: { "/**": ["./db/schema.sql"] },

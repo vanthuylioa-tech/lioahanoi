@@ -19,7 +19,7 @@ function productTarget(slug: string) {
 
 /**
  * Trả về đường dẫn mới nếu URL là của web WordPress cũ, không thì null.
- * `search` là phần query của URL (có hoặc không có "?"); tham số quảng cáo do middleware giữ lại.
+ * `search` là phần query của URL (có hoặc không có "?"); tham số quảng cáo do proxy giữ lại.
  */
 export function resolveOldUrl(pathname: string, search = ""): string | null {
   let path: string;

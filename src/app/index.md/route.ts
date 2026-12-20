@@ -1,6 +1,6 @@
 import { markdownResponse, siteMarkdown } from "@/server/agent-docs";
 
-/** Trang chủ dạng Markdown: middleware chuyển "/" về đây khi trình gửi Accept: text/markdown */
+/** Trang chủ dạng Markdown: proxy chuyển "/" về đây khi trình gửi Accept: text/markdown */
 export const dynamic = "force-dynamic";
 
 export async function GET() {

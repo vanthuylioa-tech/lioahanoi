@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { resolveOldUrl, WORDPRESS_PARAMS } from "@/lib/redirects";
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   // www.lioahanoi.com → lioahanoi.com (mỗi tên miền giữ bản không www), để Google chỉ thấy một địa chỉ

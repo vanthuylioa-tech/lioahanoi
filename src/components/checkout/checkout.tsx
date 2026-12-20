@@ -43,6 +43,8 @@ export function Checkout() {
   useEffect(() => {
     if (!items || items.length === 0) return;
     const controller = new AbortController();
+    // Bật cờ "đang tính giá" cho đúng lần gọi API này; tắt lại khi có kết quả
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     postJson<PricedCart>("/api/cart", { items, coupon }, controller.signal)
       .then((result) => {

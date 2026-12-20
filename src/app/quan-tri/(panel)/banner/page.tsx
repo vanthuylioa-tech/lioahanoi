@@ -62,6 +62,8 @@ function BannerFields({ banner }: { banner?: Banner }) {
 
 export default async function BannersPage() {
   const banners = await db.admin.listBanners();
+  // Server component render lại mỗi lần mở trang, nên đọc giờ hiện tại ở đây là đúng
+  // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
   return (
     <>
