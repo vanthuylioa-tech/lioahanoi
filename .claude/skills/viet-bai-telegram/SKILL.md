@@ -55,6 +55,18 @@ curl -s -X PATCH "$CONTENT_API_URL/api/content/telegram/<id>" -H "Authorization:
   -H 'Content-Type: application/json' -d '{"status":"bo"}'
 ```
 
+**Trùng sản phẩm thì báo lại, chưa viết.** Trước khi viết, so từng tin với máy đã có trên web và với các tin khác đang chờ:
+
+```bash
+curl -s "$CONTENT_API_URL/api/products"          # máy đang hiện: model, kva, condition, price, image, href
+curl -s "$CONTENT_API_URL/api/content/telegram?status=da-viet" -H "Authorization: Bearer $CONTENT_API_KEY"   # tin đã viết, có thể còn ẩn
+```
+
+- Nghi trùng khi cùng model, công suất và tình trạng (tên viết khác vẫn tính: "SH-10000 II" = "SH 10kVA"), hoặc cùng ảnh, cùng số seri.
+- Mở ảnh hai bên mà so, rồi báo người dùng: tin nào, trùng với link nào, giống và khác ở đâu (giá, tình trạng, seri, đời máy).
+  Hỏi chọn một: bỏ tin, cập nhật bài cũ, hay vẫn đăng bài riêng vì là máy khác. Chưa trả lời thì chưa thêm máy đó, cứ làm tiếp các tin không trùng.
+- Không tự xoá, tự gộp hay tự sửa bài cũ. API báo 409 trùng `slug` cũng là dấu hiệu trùng: kiểm tra như trên trước khi đổi `slug`.
+
 ## 4. Viết bài
 
 Giọng văn như các bài đã có trên web (đọc trường `description` và `body` của 2–3 máy cùng dòng qua
@@ -94,7 +106,7 @@ curl -s -X POST "$CONTENT_API_URL/api/content/products" -H "Authorization: Beare
   -H 'Content-Type: application/json' --data-binary @<file>.json
 ```
 
-Lỗi 422 có `fieldErrors`: sửa đúng trường đó rồi gửi lại. 409: trùng slug (đổi `slug`) hoặc tin đã viết.
+Lỗi 422 có `fieldErrors`: sửa đúng trường đó rồi gửi lại. 409: trùng slug (xem phần trùng sản phẩm ở bước 3, đúng là máy khác mới đổi `slug`) hoặc tin đã viết.
 
 Trả về `slug`: dùng cho bước 5 và 6.
 
@@ -158,3 +170,4 @@ Không commit, không đẩy git.
 Mỗi máy một dòng: tên máy, giá, có mấy video (thợ quay + giới thiệu), link `adminUrl` để duyệt. Nhắc: sản phẩm
 đang ẩn, vào trang quản trị → Sản phẩm, xem lại bài, 3D, video rồi bấm hiện. Tin nào còn
 thiếu thông tin (kể cả kích thước) hoặc cần chụp lại ảnh đại diện thì liệt kê để người dùng hỏi kỹ thuật viên.
+Tin nghi trùng: ghi riêng, kèm link máy đã có và đang chờ người dùng quyết.
