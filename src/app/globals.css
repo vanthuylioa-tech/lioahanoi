@@ -337,9 +337,25 @@ dialog[open]::backdrop { animation: fade-in 0.28s ease; }
     opacity: 0;
   }
 }
+/* Lời chào "Bạn cần máy gì?" cạnh nút trợ lý: bật lên từ phía nút, đi theo nút khi thanh đáy mobile trượt đi */
+@keyframes hint-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.92); }
+}
+.assistant-hint {
+  transform-origin: bottom right;
+  animation: hint-in 0.35s ease-out;
+  transition: transform 0.3s ease;
+}
+@media (width < 64rem) {
+  html[data-bar-hidden] .assistant-hint {
+    transform: translateY(58px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .assistant-fab,
-  .assistant-fab-label {
+  .assistant-fab-label,
+  .assistant-hint {
     transition: none;
+    animation: none;
   }
 }
