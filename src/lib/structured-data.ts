@@ -161,45 +161,46 @@ export function websiteSchema() {
   };
 }
 
-/** Danh sách máy kèm giá thật, đọc được mà không cần chạy JavaScript */
-export function productListSchema(items: ListingItem[]) {
+/** Một máy kèm giá thật (Offer), đọc được mà không cần chạy JavaScript */
+function listingProductSchema(item: ListingItem) {
+  const url = abs(item.href);
   return {
-    "@type": "ItemList",
-    name: `Sản phẩm ${site.name}`,
-    numberOfItems: items.length,
-    itemListElement: items.map((item, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      item: {
-        "@type": "Product",
-        name: item.name,
-        sku: item.sku,
-        mpn: item.model,
-        brand: { "@type": "Brand", name: item.brand },
-        url: abs(item.href),
-        ...(item.image && { image: abs(item.image.src) }),
-        offers: {
-          "@type": "Offer",
-          price: item.price,
-          priceCurrency: "VND",
-          itemCondition: conditions[item.condition].schema,
-          availability: item.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
-          seller: { "@id": organizationId() },
-        },
-      },
-    })),
+    "@type": "Product",
+    "@id": `${url}#listing`,
+    name: item.name,
+    sku: item.sku,
+    mpn: item.model,
+    brand: { "@type": "Brand", name: item.brand },
+    url,
+    ...(item.image && { image: abs(item.image.src) }),
+    offers: {
+      "@type": "Offer",
+      price: item.price,
+      priceCurrency: "VND",
+      itemCondition: conditions[item.condition].schema,
+      availability: item.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+      seller: { "@id": organizationId() },
+    },
   };
 }
 
 /** JSON-LD trang chủ: doanh nghiệp, web, các cửa hàng và máy đang bán */
 export function homeSchema(items: ListingItem[]) {
+  const products = items.map(listingProductSchema);
   return {
     "@context": "https://schema.org",
     "@graph": [
       organizationSchema(),
       websiteSchema(),
       ...localBusinessSchema()["@graph"].map((store) => ({ ...store, parentOrganization: { "@id": organizationId() } })),
-      productListSchema(items),
+      // Product đứng riêng trong @graph (máy đọc chỉ duyệt một tầng), ItemList trỏ tới bằng @id
+      ...products,
+      {
+        "@type": "ItemList",
+        name: `Sản phẩm ${site.name}`,
+        numberOfItems: products.length,
+        itemListElement: products.map((p, i) => ({ "@type": "ListItem", position: i + 1, item: { "@id": p["@id"] } })),
+      },
     ],
   };
 }
