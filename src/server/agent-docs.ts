@@ -4,7 +4,7 @@ import { policies } from "@/content/policies";
 import { site, storeAddress } from "@/content/site";
 import { conditions } from "@/lib/conditions";
 import { formatVnd } from "@/lib/format";
-import type { ListingItem } from "@/lib/types";
+import type { ListingItem, Product } from "@/lib/types";
 import { getListing } from "./catalog";
 
 const abs = (path: string) => new URL(path, site.url).toString();
@@ -26,6 +26,33 @@ export function productLine(item: ListingItem) {
   const old = item.compareAtPrice ? ` (giá gốc ${formatVnd(item.compareAtPrice)})` : "";
   const stock = item.stock === 0 ? ", hết hàng" : "";
   return link(item.name, item.href, `${formatVnd(item.price)}${old}, ${conditions[item.condition].label}${stock}`);
+}
+
+/** Thông số, giá và mô tả một máy: cho công cụ MCP get_product và trợ lý tư vấn */
+export function productMarkdown(product: Product) {
+  const specs: [string, string | number | null][] = [
+    ["Model", product.model],
+    ["Hãng", product.brand],
+    ["Công suất (kVA)", product.kva],
+    ["Số pha", product.phase],
+    ["Điện áp vào", product.inputMin && product.inputMax ? `${product.inputMin}–${product.inputMax}V` : null],
+    ["Điện áp ra", product.output],
+    ["Kích thước", product.dimensions],
+    ["Khối lượng (kg)", product.weightKg],
+  ];
+  return [
+    `# ${product.name}`,
+    abs(`/san-pham/${product.slug}`),
+    "",
+    product.headline,
+    "",
+    ...specs.filter(([, v]) => v != null && v !== "").map(([k, v]) => `- ${k}: ${v}`),
+    "",
+    "## Giá",
+    ...product.variants.map((v) => `- ${v.sku}: ${v.price.toLocaleString("vi-VN")} VND${v.stock === 0 ? " (hết hàng)" : ""}`),
+    "",
+    product.description,
+  ].join("\n");
 }
 
 /** Bản Markdown của web: phục vụ /llms.txt và trang chủ khi trợ lý AI xin text/markdown */

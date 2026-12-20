@@ -8,7 +8,7 @@ import { LogoMark } from "./logo";
 export function Footer() {
   const linkClass = "text-coal-100 no-underline transition-colors hover:text-volt";
   return (
-    <footer className="border-t-4 border-action bg-coal text-[13px] leading-[22px] text-coal-100 max-lg:pb-20 lg:text-sm">
+    <footer className="border-t-4 border-action bg-coal text-[13px] leading-[22px] text-coal-100 max-lg:pb-36 lg:text-sm">
       <div className="container-page grid gap-8 py-8 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:gap-10 lg:pt-12">
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2.5 text-white">

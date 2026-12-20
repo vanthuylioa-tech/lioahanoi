@@ -84,6 +84,24 @@ export const quoteSchema = z.object({
   contact_ref: optionalText(200),
 });
 
+/** Khung chat tư vấn: vài tin gần nhất, tin cuối là câu khách vừa hỏi */
+export const chatSchema = z.object({
+  messages: z
+    .array(
+      z.discriminatedUnion("role", [
+        z.object({ role: z.literal("user"), text: text(500).min(1) }),
+        z.object({ role: z.literal("assistant"), text: text(3000) }),
+      ]),
+    )
+    .min(1)
+    .max(12)
+    .refine((list) => list.at(-1)?.role === "user", "Tin cuối phải là câu hỏi của khách"),
+  /** Khách đang xem trang máy nào */
+  productSlug: z.string().max(250).nullish().transform((v) => v || null),
+  /** Trang khách đang mở, ghi kèm khi khách để lại số */
+  source: optionalText(500),
+});
+
 // ---------- Claude thêm sản phẩm từ tin nhóm Telegram "viết bài" ----------
 
 /** Ảnh trên web: file tải lên (/media/…) hoặc link https */

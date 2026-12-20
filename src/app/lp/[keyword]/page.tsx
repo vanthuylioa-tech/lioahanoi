@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { Assistant } from "@/components/assistant/assistant";
 import { HoldButton } from "@/components/forms/hold-button";
 import { LeadForm } from "@/components/forms/lead-form";
 import { ContactBar } from "@/components/layout/contact-bar";
@@ -212,7 +213,7 @@ export default async function LandingPage({ params }: Props) {
         </div>
       </main>
 
-      <footer className="bg-coal py-6 text-[13px] leading-[22px] text-coal-100 max-lg:pb-[110px]">
+      <footer className="bg-coal py-6 text-[13px] leading-[22px] text-coal-100 max-lg:pb-36">
         <div className="container-page flex flex-wrap justify-between gap-3">
           <span>
             {site.legalName}
@@ -224,6 +225,7 @@ export default async function LandingPage({ params }: Props) {
         </div>
       </footer>
       <ContactBar quoteHref="#bao-gia" />
+      <Assistant />
     </>
   );
 }

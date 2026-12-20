@@ -24,6 +24,12 @@ export function BottomBar({ children, autoHide = false }: { children: ReactNode;
     return () => window.removeEventListener("scroll", onScroll);
   }, [autoHide]);
 
+  // Nút trợ lý nổi đọc cờ này để hạ xuống sát đáy khi thanh trượt đi (globals.css, .assistant-fab)
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-bar-hidden", hidden);
+    return () => document.documentElement.removeAttribute("data-bar-hidden");
+  }, [hidden]);
+
   return (
     <div
       className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 px-3 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] backdrop-blur-sm transition-transform duration-300 focus-within:translate-y-0 motion-reduce:transition-none md:px-8 lg:hidden ${hidden ? "translate-y-full" : ""}`}

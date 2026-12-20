@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Assistant } from "@/components/assistant/assistant";
 import { RevealOnScroll } from "@/components/ui/reveal-on-scroll";
 import { ContactBar } from "./contact-bar";
 import { Footer } from "./footer";
@@ -20,6 +21,7 @@ export function ShopShell({
       {children}
       <Footer />
       {bottomBar}
+      <Assistant />
       <RevealOnScroll />
     </>
   );

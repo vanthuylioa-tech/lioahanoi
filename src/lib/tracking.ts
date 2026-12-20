@@ -8,6 +8,8 @@ export interface TrackingEvents {
   click_call: { placement: string };
   click_zalo: { placement: string };
   submit_quote: { form_kind: string; phone: string };
+  open_assistant: { placement: string };
+  ask_assistant: { answered_by: "shop" | "ai" };
   add_to_cart: { ecommerce: Ecommerce };
   purchase: { ecommerce: Ecommerce & { transaction_id: string }; phone: string };
 }

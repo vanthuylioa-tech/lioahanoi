@@ -292,3 +292,54 @@ dialog[open]::backdrop { animation: fade-in 0.28s ease; }
     transition: none !important;
   }
 }
+
+/* Kim đồng hồ trên mặt robot trợ lý dao động rồi đứng yên (src/components/assistant/robot.tsx) */
+@keyframes robot-needle {
+  0%, 70%, 100% { transform: rotate(0deg); }
+  76% { transform: rotate(-48deg); }
+  84% { transform: rotate(36deg); }
+  91% { transform: rotate(-14deg); }
+}
+.robot-needle { animation: robot-needle 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .robot-needle { animation: none; }
+}
+
+/*
+ * Nút trợ lý nổi trên mobile (src/components/assistant/assistant.tsx): ngồi trên thanh đáy; thanh trượt đi
+ * (BottomBar đặt html[data-bar-hidden]) thì nút hạ sát đáy và thu thành hình tròn để ít che nội dung.
+ */
+@media (width < 64rem) {
+  .assistant-fab {
+    gap: 8px;
+    padding: 0 16px 0 6px;
+    transition:
+      transform 0.3s ease,
+      padding 0.3s ease,
+      gap 0.3s ease;
+  }
+  .assistant-fab-label {
+    display: inline-block;
+    max-width: 5em;
+    overflow: hidden;
+    white-space: nowrap;
+    transition:
+      max-width 0.3s ease,
+      opacity 0.2s ease;
+  }
+  html[data-bar-hidden] .assistant-fab {
+    gap: 0;
+    padding: 0 6px;
+    transform: translateY(58px);
+  }
+  html[data-bar-hidden] .assistant-fab-label {
+    max-width: 0;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant-fab,
+  .assistant-fab-label {
+    transition: none;
+  }
+}

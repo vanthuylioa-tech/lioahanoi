@@ -20,6 +20,8 @@ export interface LeadFormProps {
   notePlaceholder?: string;
   submitClassName?: string;
   className?: string;
+  /** Ghi chú gửi kèm mà khách không phải gõ, ví dụ câu đã hỏi trong khung chat */
+  context?: string;
 }
 
 export function LeadForm({
@@ -31,6 +33,7 @@ export function LeadForm({
   notePlaceholder,
   submitClassName = "btn-primary",
   className = "grid gap-3",
+  context,
 }: LeadFormProps) {
   const id = useId();
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
@@ -54,6 +57,7 @@ export function LeadForm({
     setPhoneError(null);
     try {
       await postJson("/api/quotes", {
+        ...(context && { note: context.slice(0, 1000) }),
         ...data,
         kind,
         source: (window.location.pathname + window.location.search).slice(0, 500),

@@ -33,6 +33,7 @@ npm run dev        # http://localhost:4310
 | Ảnh 3D và video giới thiệu dựng sẵn | File trong thư mục ảnh của web (`MEDIA_DIR`), đường dẫn ở cột `products.still_image` và bảng `product_videos` trong MySQL. Video thật đăng trong trang quản trị đứng trước. Đổi tên, thông số trong quản trị thì chạy lại `npm run media -- <slug>` |
 | Danh mục và đoạn tư vấn cuối trang | `src/content/categories.ts` |
 | Landing quảng cáo `/lp/<keyword>` | `src/content/landings.ts` |
+| Câu trả lời soạn sẵn của trợ lý tư vấn | `src/content/assistant.ts` |
 | Câu hỏi thường gặp, chính sách | `src/content/faq.ts`, `src/content/policies.ts` |
 | Chuyển hướng URL cũ của WordPress (`/?product=…`) | `src/content/redirects.ts` |
 
@@ -47,6 +48,7 @@ Trong `site.ts`, mục nào đang là `null` thì giao diện tự ẩn hoặc d
 | POST | `/api/cart` | Tính lại giá, tồn kho, mã giảm giá |
 | POST | `/api/orders` | Đặt hàng |
 | POST | `/api/quotes` | Báo giá, gọi lại, thu mua |
+| POST | `/api/chat` | Trợ lý tư vấn (khung chat) |
 
 Thành công trả `{ ok: true, data }`, lỗi trả `{ ok: false, error, fieldErrors? }`. Giá luôn tính trên máy chủ.
 
@@ -55,7 +57,7 @@ Thành công trả `{ ok: true, data }`, lỗi trả `{ ok: false, error, fieldE
 Mọi truy cập dữ liệu đi qua `src/server/repositories`. Có `DATABASE_URL` (hoặc `DB_HOST`…) thì dùng MySQL, không có thì dùng bản cục bộ.
 
 - **MySQL / MariaDB**: lần đầu kết nối, web tự chạy `db/schema.sql` (chỉ `CREATE TABLE IF NOT EXISTS`, không xoá gì). Sản phẩm chỉ nằm trong MySQL: thêm, sửa ở trang quản trị hoặc qua API nội dung. Mất database thì khôi phục từ bản sao lưu của Hostinger. Đặt hàng trừ tồn kho trong transaction; hết hàng giữa chừng thì báo khách và không tạo đơn. Huỷ đơn trong quản trị thì cộng lại tồn kho.
-- **Cục bộ** (khi chưa có MySQL, và lúc `next build`): không có sản phẩm, đơn và báo giá ghi vào `.data/*.jsonl`, trang quản trị chỉ xem. Muốn chạy thử trên máy có sản phẩm thì nối một MySQL có dữ liệu.
+- **Cục bộ** (khi chưa có MySQL, và lúc `next build`): không có sản phẩm, đơn và báo giá ghi vào `.data/*.jsonl`, trang quản trị chỉ xem. Muốn chạy thử trên máy có sản phẩm thì nối một MySQL có dữ liệu, hoặc đặt danh sách máy vào `.data/products.json` (chỉ `npm run dev` đọc).
 
 Máy build của Hostinger không nối được MySQL, nên trang chủ, sitemap, feed và trang tính công suất đọc MySQL mỗi lần mở; trang danh mục, trang quảng cáo `/lp/…` và trang sản phẩm dựng lần đầu khi có người mở rồi giữ 10 phút (lưu trong quản trị thì làm mới ngay).
 
@@ -72,6 +74,19 @@ Máy build của Hostinger không nối được MySQL, nên trang chủ, sitema
 | Thư viện file | Tải ảnh (tự nén WebP), 3D, video; lấy đường dẫn |
 
 File tải lên lưu trong `MEDIA_DIR` và phát qua `/media/…`. Giới hạn: ảnh 20 MB, 3D 80 MB, video 300 MB.
+
+## Trợ lý tư vấn (khung chat)
+
+Nút robot "Hỏi trợ lý AI" nổi ở góc phải; trên điện thoại nằm ngay trên thanh đáy, luôn hiện. Chỉ trả lời về LIOA:
+
+1. Câu hay gặp, tìm máy, giá, tính công suất: web tự trả lời từ `src/content/assistant.ts` và dữ liệu máy, không tốn lượt AI.
+2. Hỏi máy cũ, siêu lướt, thanh lý: dẫn sang lioacu.com đúng công suất, kèm máy mới cùng cỡ để so giá.
+3. Câu lạc đề: từ chối ngay ở máy chủ, không gọi AI.
+4. Câu lạ về ổn áp: hỏi Gemini bản miễn phí, sau khi che số điện thoại, email. Câu AI viết có giá lạ, tự hứa bảo hành, giảm giá, miễn phí giao thì bỏ.
+5. Không có khoá, hết lượt, Google lỗi: mời gọi, Zalo hoặc để lại số.
+6. Khách gõ số điện thoại, số Zalo vào chat hoặc điền ô gọi lại: lưu vào Báo giá và báo nhóm Telegram đơn hàng, kèm vài câu khách vừa hỏi.
+
+Biến `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_DAILY_LIMIT` giải thích trong `.env.example`, đặt trên cả 2 site. Nội dung chat không lưu lại, trừ khi khách để lại số. Phần hiểu câu hỏi ở `src/lib/assistant.ts`, luồng trả lời ở `src/server/assistant.ts`.
 
 ## Báo đơn mới
 
@@ -160,6 +175,7 @@ thẻ Google Ads của tài khoản quảng cáo dành cho web này. Web đẩy 
 | --- | --- |
 | `click_call`, `click_zalo` | `placement` |
 | `submit_quote` | `form_kind`, `user_data.phone_number` |
+| `open_assistant`, `ask_assistant` | `placement`; `answered_by` (`shop` hoặc `ai`) |
 | `add_to_cart` | `ecommerce` |
 | `purchase` | `ecommerce`, `user_data.phone_number` |
 

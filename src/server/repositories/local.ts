@@ -1,7 +1,7 @@
 import "server-only";
 import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { InboxPost, StoredOrder, StoredQuote } from "@/lib/types";
+import type { InboxPost, Product, StoredOrder, StoredQuote } from "@/lib/types";
 import { ReadOnlyStoreError, type InboxRepository, type Repositories } from "./types";
 
 /**
@@ -93,14 +93,25 @@ const localInbox: InboxRepository = {
     }),
 };
 
+/** `npm run dev` không có MySQL: đọc máy từ .data/products.json nếu có, để xem thử web với dữ liệu thật */
+async function previewProducts(): Promise<Product[]> {
+  if (process.env.NODE_ENV !== "development") return [];
+  try {
+    const products = JSON.parse(await readFile(path.join(DATA_DIR, "products.json"), "utf8")) as (Product & { published?: boolean })[];
+    return products.filter((p) => p.published !== false);
+  } catch {
+    return [];
+  }
+}
+
 const readOnly = async () => {
   throw new ReadOnlyStoreError();
 };
 
 export const localRepositories: Repositories = {
   catalog: {
-    listProducts: async () => [],
-    getProduct: async () => null,
+    listProducts: previewProducts,
+    getProduct: async (slug) => (await previewProducts()).find((p) => p.slug === slug) ?? null,
   },
   orders: { create: (order) => appendRecord("orders.jsonl", order) },
   quotes: { create: (quote) => appendRecord("quotes.jsonl", quote) },

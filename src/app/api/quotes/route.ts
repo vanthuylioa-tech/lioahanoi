@@ -1,9 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { quoteSchema } from "@/lib/schemas";
 import { fail, isRateLimited, ok, parseBody } from "@/server/http";
-import { after } from "next/server";
-import { notifyStaff, quoteMessage } from "@/server/notify";
-import { db } from "@/server/repositories";
+import { saveQuote } from "@/server/quotes";
 
 /** POST /api/quotes — form báo giá, gọi lại, thu mua máy cũ */
 export async function POST(request: Request) {
@@ -13,17 +11,12 @@ export async function POST(request: Request) {
   const { data, response } = await parseBody(request, quoteSchema);
   if (response) return response;
 
-  const id = randomUUID();
   const { contact_ref: trap, ...quote } = data;
-  if (trap) return ok({ id }, 201);
-
-  const record = { id, createdAt: new Date().toISOString(), ...quote };
+  if (trap) return ok({ id: randomUUID() }, 201);
   try {
-    await db.quotes.create(record);
+    return ok({ id: await saveQuote(quote) }, 201);
   } catch (error) {
     console.error("Không lưu được yêu cầu báo giá", error);
     return fail(500, "Chưa gửi được yêu cầu. Vui lòng thử lại hoặc gọi hotline.");
   }
-  after(() => notifyStaff(quoteMessage(record)));
-  return ok({ id }, 201);
 }

@@ -11,7 +11,7 @@ import { useVariant } from "./variant-context";
 /** Thanh dính đáy của trang sản phẩm trên mobile và tablet */
 export function ProductBottomBar() {
   const { product, variant } = useVariant();
-  const button = "btn h-11 rounded-xl px-3! text-sm md:h-12 md:text-base";
+  const button = "btn h-12 px-3! text-[15px] md:text-base";
   return (
     <BottomBar autoHide>
       <div className="flex items-center gap-2 md:gap-3">
@@ -26,7 +26,8 @@ export function ProductBottomBar() {
           <Icon name="phone" size={17} className="shrink-0" />
           Gọi đặt hàng
         </CallLink>
-        <ZaloLink placement="product_bottom_bar" className={`${button} btn-zalo max-md:flex-1`}>
+        <ZaloLink placement="product_bottom_bar" className={`${button} btn-zalo gap-1.5 max-md:flex-1`}>
+          <Icon name="chat" size={19} className="shrink-0" />
           Zalo
         </ZaloLink>
         {variant.stock !== 0 && (
@@ -36,7 +37,7 @@ export function ProductBottomBar() {
             condition={variant.condition}
             price={variant.price}
             ariaLabel="Thêm vào giỏ"
-            className={`${button} min-w-11 btn-outline text-xs!`}
+            className={`${button} w-12 shrink-0 btn-outline px-0!`}
           >
             <Icon name="cart" size={22} />
           </AddToCartButton>

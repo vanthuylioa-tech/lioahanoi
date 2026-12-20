@@ -11,6 +11,7 @@ export function Sheet({
   open,
   onClose,
   title,
+  icon,
   side = "right",
   children,
   footer,
@@ -18,6 +19,8 @@ export function Sheet({
   open: boolean;
   onClose: () => void;
   title: string;
+  /** Hình cạnh tiêu đề */
+  icon?: ReactNode;
   side?: "left" | "right";
   children: ReactNode;
   footer?: ReactNode;
@@ -44,7 +47,10 @@ export function Sheet({
     >
       <div className="flex max-h-[88dvh] flex-col md:h-full md:max-h-none">
         <div className="flex items-center justify-between px-5 pt-4 pb-3">
-          <b className="text-lg">{title}</b>
+          <b className="flex items-center gap-2.5 text-lg">
+            {icon}
+            {title}
+          </b>
           <button
             type="button"
             onClick={onClose}

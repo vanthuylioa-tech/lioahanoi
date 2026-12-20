@@ -61,6 +61,13 @@ export const policies: Policy[] = [
         ],
       },
       {
+        heading: "Khung chat tư vấn",
+        body: [
+          "Trợ lý trả lời tự động về ổn áp LIOA. Cửa hàng không lưu nội dung chat; cuộc chat chỉ nằm trong trình duyệt của bạn và mất khi đóng tab. Nếu bạn gõ số điện thoại, số Zalo vào khung chat hoặc điền ô gọi lại, cửa hàng lưu số đó kèm vài câu bạn vừa hỏi và báo nhân viên liên hệ lại.",
+          "Câu hỏi không có sẵn câu trả lời được gửi tới Gemini, dịch vụ AI của Google, sau khi che số điện thoại và email. Google có thể dùng nội dung này để cải thiện dịch vụ, nên đừng gõ thông tin riêng vào khung chat.",
+        ],
+      },
+      {
         heading: "Mục đích",
         body: [
           "Gọi lại tư vấn, giao hàng, bảo hành và xuất hoá đơn.",

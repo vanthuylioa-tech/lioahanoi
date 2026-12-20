@@ -21,6 +21,7 @@ const paths = {
   ),
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   back: <path d="m15 18-6-6 6-6" />,
+  send: <path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   check: <path d="m5 12 5 5L20 7" />,
   filter: <path d="M4 6h16M7 12h10M10 18h4" />,

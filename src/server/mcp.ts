@@ -2,7 +2,7 @@ import "server-only";
 import { categories } from "@/content/categories";
 import { site } from "@/content/site";
 import { getCategoryListing, getProduct, searchListing } from "./catalog";
-import { productLine } from "./agent-docs";
+import { productLine, productMarkdown } from "./agent-docs";
 
 /** Máy chủ MCP chỉ đọc (Streamable HTTP, không phiên): cho trợ lý AI tra máy và giá */
 
@@ -10,7 +10,6 @@ export const MCP_SERVER = { name: "lioa-chinh-hang", title: site.name, version: 
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
 const text = (value: string) => ({ content: [{ type: "text", text: value }] });
-const abs = (path: string) => new URL(path, site.url).toString();
 
 export const MCP_TOOLS = [
   {
@@ -65,33 +64,7 @@ async function callTool(name: string, args: Record<string, unknown>) {
   if (name === "get_product") {
     const product = await getProduct(str("slug"));
     if (!product) return { ...text("Không tìm thấy sản phẩm."), isError: true };
-    const specs: [string, string | number | null][] = [
-      ["Model", product.model],
-      ["Hãng", product.brand],
-      ["Công suất (kVA)", product.kva],
-      ["Số pha", product.phase],
-      ["Điện áp vào", product.inputMin && product.inputMax ? `${product.inputMin}–${product.inputMax}V` : null],
-      ["Điện áp ra", product.output],
-      ["Kích thước", product.dimensions],
-      ["Khối lượng (kg)", product.weightKg],
-    ];
-    return text(
-      [
-        `# ${product.name}`,
-        abs(`/san-pham/${product.slug}`),
-        "",
-        product.headline,
-        "",
-        ...specs.filter(([, v]) => v != null && v !== "").map(([k, v]) => `- ${k}: ${v}`),
-        "",
-        "## Giá",
-        ...product.variants.map(
-          (v) => `- ${v.sku}: ${v.price.toLocaleString("vi-VN")} VND${v.stock === 0 ? " (hết hàng)" : ""}`,
-        ),
-        "",
-        product.description,
-      ].join("\n"),
-    );
+    return text(productMarkdown(product));
   }
   return null;
 }

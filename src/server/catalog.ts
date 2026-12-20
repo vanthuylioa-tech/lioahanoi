@@ -1,6 +1,7 @@
 import "server-only";
 import { getCategory } from "@/content/categories";
 import { toListing } from "@/lib/listing";
+import { normalize } from "@/lib/normalize";
 import { sortByDemand } from "@/lib/popularity";
 import type { Product } from "@/lib/types";
 import { db } from "./repositories";
@@ -32,18 +33,6 @@ export async function getRelated(product: Product, limit = 4) {
     .sort((a, b) => distance(a.kva) - distance(b.kva))
     .filter((i) => !seen.has(i.model) && seen.add(i.model))
     .slice(0, limit);
-}
-
-/** Bỏ dấu để "ổn áp 10 kva" khớp "Ổn áp LIOA DRI 10kVA" */
-function normalize(text: string) {
-  return text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/gi, "d")
-    .toLowerCase()
-    .replace(/(\d),(\d)/g, "$1.$2")
-    .replace(/(\d)\s+kva/g, "$1kva")
-    .replace(/(\d)\s+pha/g, "$1pha");
 }
 
 export async function searchListing(query: string) {
