@@ -182,6 +182,7 @@ export const lookSchema = z
     lid: name.optional(),
     brand: name.optional(),
     model: name.optional(),
+    sub: name.optional(),
     cap: name.optional(),
     ink: name.optional(),
     meters: name.optional(),

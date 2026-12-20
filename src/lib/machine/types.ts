@@ -8,6 +8,8 @@ export interface Look {
   lid?: string;
   brand?: string;
   model?: string;
+  /** Dòng chữ dưới logo LiOA, mặc định "AUTOMATIC VOLTAGE STABILIZER"; biến áp ghi "LOW VOLTAGE TRANSFORMER" */
+  sub?: string;
   cap?: string;
   ink?: string;
   /** kiểu đồng hồ + cột x hàng, ví dụ std2x1 */

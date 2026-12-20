@@ -169,7 +169,7 @@ function brandBlock(ctx: CanvasRenderingContext2D, look: Look, cx: number, top: 
     const color = brand === "lioa-blue" ? BLUE : brand === "lioa-gold" ? "#d98a4a" : RED;
     const lw = Math.min(w * 0.27 * bigger, h * 1.35);
     lioa(ctx, cx, top + h * 0.24, lw, color);
-    text(ctx, "AUTOMATIC VOLTAGE STABILIZER", cx, top + h * 0.57, h * 0.13, { color: look.ink === "red" && !model.endsWith("II") ? BLUE : ink === RED ? INK : ink, squeeze: 0.8, maxWidth: w * 0.46 });
+    text(ctx, look.sub ?? "AUTOMATIC VOLTAGE STABILIZER", cx, top + h * 0.57, h * 0.13, { color: look.ink === "red" && !model.endsWith("II") ? BLUE : ink === RED ? INK : ink, squeeze: 0.8, maxWidth: w * 0.46 });
     text(ctx, model, cx, top + h * 0.83, h * 0.25, { color: ink, weight: 800, squeeze: 0.74, maxWidth: w * 0.46 });
     return;
   }
@@ -204,6 +204,12 @@ function brandBlock(ctx: CanvasRenderingContext2D, look: Look, cx: number, top: 
     text(ctx, "RULER", cx + s * 0.55, top + h * 0.26, s * 0.82, { color: "#b51f33", weight: 900 });
     text(ctx, "MÁY TỰ ĐỘNG ỔN ÁP", cx, top + h * 0.62, h * 0.15, { color: BLUE, squeeze: 0.85, maxWidth: w * 0.5 });
     text(ctx, model, cx, top + h * 0.87, h * 0.2, { color: ink, weight: 800, squeeze: 0.8, maxWidth: w * 0.5 });
+    return;
+  }
+  if (brand === "vitec") {
+    text(ctx, "VITEC", cx, top + h * 0.24, Math.min(h * 0.36, w * 0.08), { color: RED, weight: 900, squeeze: 1.05 });
+    text(ctx, "MÁY TỰ ĐỘNG ỔN ÁP BA PHA", cx, top + h * 0.58, h * 0.14, { color: BLUE, squeeze: 0.85, maxWidth: w * 0.5 });
+    text(ctx, model, cx, top + h * 0.85, h * 0.22, { color: ink, weight: 800, squeeze: 0.8, maxWidth: w * 0.5 });
     return;
   }
   text(ctx, "FUSHIN", cx, top + h * 0.22, h * 0.32, { color: RED, weight: 900, squeeze: 1.1, maxWidth: w * 0.5 });
