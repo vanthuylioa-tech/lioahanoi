@@ -56,7 +56,7 @@ export async function POST(request: Request) {
     interiorImages: data.interiorImages,
     variants: data.variants.map((v, i) => ({
       ...v,
-      sku: i === 0 ? base : `${base}-${i + 1}`,
+      sku: v.sku ?? (i === 0 ? base : `${base}-${i + 1}`),
       storeStock: [],
     })),
   };

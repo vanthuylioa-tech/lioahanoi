@@ -1,5 +1,5 @@
 {
-  "name": "lioacu",
+  "name": "lioahanoi",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "media": "node --env-file-if-exists=.env.local scripts/media/run.mjs"
+    "media": "node --env-file-if-exists=.env.local scripts/media/run.mjs",
+    "migrate:wp": "tsx --env-file-if-exists=.env.local scripts/migrate-wordpress.ts"
   },
   "dependencies": {
     "@google/model-viewer": "^4.4.0",
@@ -35,7 +36,9 @@
     "eslint": "^9",
     "eslint-config-next": "15.5.31",
     "mediabunny": "^1.66.8",
+    "node-html-parser": "^9.0.22",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },

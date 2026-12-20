@@ -16,7 +16,7 @@ export function Footer() {
             <b className="text-[17px] font-extrabold">{site.name}</b>
           </div>
           <p>
-            {site.legalName}. Chuyên ổn áp, biến áp LIOA mới tồn kho và đã qua sử dụng cho gia đình, cửa hàng, nhà
+            {site.legalName}. Chuyên ổn áp, biến áp LIOA chính hãng, hàng mới 100% cho gia đình, cửa hàng, nhà
             xưởng.
           </p>
           <p className="text-coal-300">

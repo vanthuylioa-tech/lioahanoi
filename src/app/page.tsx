@@ -103,10 +103,10 @@ export default async function HomePage() {
             <HeroCarousel>
               <Slide art={<StabilizerArt />}>
                 <h1 className="text-[28px] leading-[36px] font-extrabold md:text-[40px] md:leading-[48px] lg:text-5xl lg:leading-[56px]">
-                  Ổn áp LIOA chính hãng, giá thanh lý — <span className="text-volt">test tải trước khi giao</span>
+                  Ổn áp LIOA chính hãng — <span className="text-volt">hàng mới 100%, giá chiết khấu</span>
                 </h1>
                 <p className="max-w-[540px] text-[15px] leading-6 text-white/85 md:text-lg md:leading-7">
-                  Máy mới tồn kho, siêu lướt và đã qua sử dụng. Xem máy tại {site.stores.length} cửa hàng Hà Nội hoặc
+                  Nguyên đai nguyên kiện, đủ dòng 1 pha, 3 pha, biến áp. Xem máy tại {site.stores.length} cửa hàng Hà Nội hoặc
                   nhận video chạy tải qua Zalo.
                 </p>
                 <div className="hidden gap-3 md:flex">

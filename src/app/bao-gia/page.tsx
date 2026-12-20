@@ -8,7 +8,7 @@ import { shippingText, site, warrantyText } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Nhận báo giá ổn áp, biến áp",
-  description: "Để lại số điện thoại và công suất cần dùng, LIOA Cũ gọi lại báo giá.",
+  description: `Để lại số điện thoại và công suất cần dùng, ${site.name} gọi lại báo giá.`,
   alternates: { canonical: "/bao-gia" },
 };
 

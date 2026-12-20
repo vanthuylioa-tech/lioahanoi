@@ -61,33 +61,39 @@ describe("bộ lọc", () => {
 });
 
 describe("chuyển hướng URL cũ", () => {
-  it("nhận slug có emoji đã mã hoá", () =>
-    expect(resolveOldUrl("/san-pham/%e2%9a%a1-on-ap-3-pha-sh3-30kva-hang-ton-kho-gia-tot-giao-ngay-%e2%9a%a1/")).toBe(
-      "/san-pham/on-ap-3-pha-sh3-30kva-hang-ton-kho-gia-tot-giao-ngay",
-    ));
-  it("không đụng sản phẩm mới, URL lạ, URL mã hoá sai", () => {
-    for (const p of seedProducts) {
-      if (p.slug in oldProducts) continue;
-      expect(resolveOldUrl(`/san-pham/${p.slug}`)).toBeNull();
-    }
+  it("đường dẫn mặc định của WordPress", () => {
+    expect(resolveOldUrl("/", "?product=on-ap-lioa-1-pha-10kva-dri-10000-ii-the-he-moi-2020")).toBe(
+      "/san-pham/on-ap-lioa-1-pha-10kva-dri-10000-ii-the-he-moi-2020",
+    );
+    expect(resolveOldUrl("/", "product=%F0%9F%94%8C-bien-ap-3-pha-250kva&add-to-cart=965")).toBe("/san-pham/bien-ap-3-pha-250kva");
+    expect(resolveOldUrl("/", "?product_cat=lioa-7-5kva")).toBe("/on-ap-lioa-1-pha?kva=7.5");
+    expect(resolveOldUrl("/", "?product_cat=on-ap-lioa-3-pha-60kva")).toBe("/on-ap-3-pha-kho?kva=60");
+    expect(resolveOldUrl("/", "?product_cat=on-ap-lioa-3-pha-ngam-dau-400kva")).toBe("/on-ap-3-pha-ngam-dau");
+    expect(resolveOldUrl("/", "?product_cat=bien-ap-ha-ap-3-pha-tu-ngau")).toBe("/bien-ap-ha-ap-3-pha");
+    expect(resolveOldUrl("/", "?product_cat=on-ap-lioa-3-pha-cu")).toBe("/on-ap-3-pha-kho");
+    expect(resolveOldUrl("/", "?page_id=11")).toBe("/");
+  });
+  it("đường dẫn đẹp và slug có emoji đã mã hoá", () => {
+    expect(resolveOldUrl("/product/abc-1kva/")).toBe("/san-pham/abc-1kva");
+    expect(resolveOldUrl("/product-category/lioa-10kva/")).toBe("/on-ap-lioa-1-pha?kva=10");
+    expect(resolveOldUrl("/san-pham/%e2%9a%a1-on-ap-3-pha-sh3-30kva-giao-ngay-%e2%9a%a1/")).toBe(
+      "/san-pham/on-ap-3-pha-sh3-30kva-giao-ngay",
+    );
+  });
+  it("không đụng trang mới, quảng cáo, URL lạ, URL mã hoá sai", () => {
+    for (const p of seedProducts) expect(resolveOldUrl(`/san-pham/${p.slug}`)).toBeNull();
+    expect(resolveOldUrl("/", "?gclid=abc&utm_source=google")).toBeNull();
+    expect(resolveOldUrl("/")).toBeNull();
     expect(resolveOldUrl("/san-pham/khong-co")).toBeNull();
-    expect(resolveOldUrl("/san-pham/constructor")).toBeNull();
+    expect(resolveOldUrl("/on-ap-lioa-1-pha", "?kva=10")).toBeNull();
     expect(resolveOldUrl("/%E0%A4%A")).toBeNull();
   });
-  it("đích không chuyển hướng hai lần, danh mục đích có máy", () => {
-    for (const target of [...Object.values(oldProducts), ...Object.values(oldCategories)]) {
-      const url = new URL(target, "https://x.vn");
-      const slug = url.pathname.split("/").at(-1);
-      if (url.pathname.startsWith("/san-pham/")) {
-        expect(oldProducts, "không chuyển hướng hai lần").not.toHaveProperty(slug!);
-      } else if (target !== "/") {
-        expect(categories.map((c) => c.slug)).toContain(slug);
-        if (url.search) {
-          const list = items.filter((i) => i.categorySlug === slug);
-          expect(applyFilters(list, parseFilters(url.searchParams)), target).not.toHaveLength(0);
-        }
-      }
+  it("danh mục đích có trong web mới", () => {
+    for (const target of Object.values(oldCategories)) {
+      const slug = new URL(target, "https://x.vn").pathname.split("/").at(-1);
+      if (target !== "/") expect(categories.map((c) => c.slug)).toContain(slug);
     }
+    expect(Object.keys(oldProducts)).toHaveLength(0);
   });
 });
 

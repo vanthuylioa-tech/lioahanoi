@@ -9,9 +9,9 @@ import { sendTelegramMessage, telegramToken } from "./telegram";
  * Báo cho cửa hàng khi có đơn hoặc yêu cầu báo giá mới. Cấu hình kênh nào thì gửi kênh đó:
  *
  *  Email (ví dụ hộp thư Hostinger):
- *    SMTP_HOST=smtp.hostinger.com  SMTP_PORT=465  SMTP_USER=don@lioacu.com  SMTP_PASS=...
+ *    SMTP_HOST=smtp.hostinger.com  SMTP_PORT=465  SMTP_USER=don@lioahanoi.com  SMTP_PASS=...
  *    NOTIFY_EMAIL_TO=a@gmail.com,b@gmail.com
- *  Telegram (báo tức thì trên điện thoại), vào nhóm "LIOA Cu Don Hang":
+ *  Telegram (báo tức thì trên điện thoại), vào nhóm đơn hàng của web này:
  *    TELEGRAM_BOT_TOKEN=...  TELEGRAM_CHAT_ID=...
  *
  * Không cấu hình gì thì chỉ ghi log. Lỗi gửi không làm hỏng đơn: đơn đã lưu trước đó.
@@ -55,7 +55,7 @@ export function quoteMessage(quote: QuoteRequest) {
       quote.province && `Tỉnh/thành: ${quote.province}`,
       quote.productSku && `Máy: ${quote.productSku}`,
       quote.note && `Ghi chú: ${quote.note}`,
-      quote.source && `Từ trang: ${quote.source}`,
+      quote.source && `Từ trang: ${site.url}${quote.source}`,
       `${site.url}/quan-tri/bao-gia`,
     ]
       .filter(Boolean)

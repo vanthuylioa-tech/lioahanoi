@@ -24,11 +24,11 @@ export interface GoogleReviews {
 }
 
 export const site = {
-  name: "LIOA Cũ",
+  name: "LIOA Chính Hãng",
   legalName: "Công ty TNHH Thương mại và Sản xuất Nhật Linh",
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://lioacu.com").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://lioahanoi.com").replace(/\/$/, ""),
   description:
-    "Ổn áp, biến áp LIOA mới tồn kho, siêu lướt và đã qua sử dụng. Kiểm tra tải trước khi giao, giao hàng toàn quốc, nhận sửa ổn áp tại 3 cửa hàng Hà Nội.",
+    "Ổn áp, biến áp LIOA chính hãng, hàng mới 100% nguyên đai nguyên kiện. Giá chiết khấu, giao hàng toàn quốc, xem máy tại 3 cửa hàng Hà Nội.",
 
   hotline: { display: "0988 230 699", tel: "+84988230699" },
   hotline2: { display: "0943 330 240", tel: "+84943330240" },

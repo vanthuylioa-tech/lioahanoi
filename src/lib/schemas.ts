@@ -147,6 +147,12 @@ export const newProductSchema = z.object({
   variants: z
     .array(
       z.object({
+        /** Bỏ trống thì web tự đặt (TG<số tin> hoặc mã ngẫu nhiên). Dùng khi chuyển máy từ web cũ: SP<id cũ> */
+        sku: z
+          .string()
+          .trim()
+          .regex(/^[A-Z0-9][A-Z0-9-]{1,63}$/, "SKU chỉ gồm chữ in hoa, số và dấu -")
+          .nullish(),
         condition: z.enum(["moi", "sieu-luot", "loai-a", "loai-b"]),
         price: z.number().int().positive("Giá phải lớn hơn 0"),
         compareAtPrice: z.number().int().positive().nullish().transform((v) => v ?? null),

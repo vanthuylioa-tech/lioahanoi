@@ -39,7 +39,7 @@ export async function openPage(entry, { onSave }) {
     if (url === "/app.js") return res.setHeader("content-type", "text/javascript; charset=utf-8").end(bundle.outputFiles[0].text);
     // Ảnh tải lên web thật (ví dụ ảnh từ nhóm Telegram) nằm ở MEDIA_DIR trên máy chủ: lấy qua mạng
     if (url.startsWith("/media/")) {
-      const origin = process.env.CONTENT_API_URL || "https://lioacu.com";
+      const origin = process.env.CONTENT_API_URL || "https://lioahanoi.com";
       fetch(origin + url)
         .then(async (r) => {
           if (!r.ok) return res.writeHead(404).end();

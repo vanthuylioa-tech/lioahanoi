@@ -1,4 +1,4 @@
--- LIOA Cũ – MySQL 8.0+ hoặc MariaDB 10.6+
+-- LIOA Chính Hãng (lioahanoi.com, lioachinhhang.com) – MySQL 8.0+ hoặc MariaDB 10.6+
 -- Khớp với kiểu dữ liệu trong src/lib/types.ts. Giá tính bằng đồng, không có số lẻ.
 -- Web tự chạy file này (bỏ qua bảng đã có) ở lần đầu kết nối, nên không cần chạy tay.
 -- Mỗi câu lệnh kết thúc bằng ";" ở cuối dòng: web tách câu lệnh theo dấu đó.

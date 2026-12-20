@@ -1,6 +1,10 @@
-# LIOA Cũ – website bán hàng
+# LIOA Chính Hãng – website bán hàng (lioahanoi.com, lioachinhhang.com)
 
 Next.js 15 (App Router), TypeScript, Tailwind CSS v4. Giao diện và API nằm chung một app.
+
+Chép từ mã nguồn lioacu.com (commit 45a6847) ngày 20/12/2026, chạy riêng: database, thư mục ảnh, bot và nhóm
+Telegram, khoá API, mật khẩu quản trị, GTM đều tách khỏi lioacu. Hai tên miền dùng chung một mã nguồn, một
+database và một thư mục ảnh. Dữ liệu sản phẩm lấy từ WordPress/WooCommerce cũ của lioahanoi.com.
 
 ## Chạy
 
@@ -16,6 +20,7 @@ npm run dev        # http://localhost:4310
 | `npm test` | Test bộ lọc, giỏ hàng, số điện thoại, 301, feed |
 | `TEST_DATABASE_URL=mysql://… npx vitest run src/server/repositories` | Test MySQL (xoá sạch database đó, chỉ dùng database thử) |
 | `npm run media -- <slug> …` | Dựng ảnh 3D và video giới thiệu cho vài máy (cần Chrome và `CONTENT_API_URL`, `CONTENT_API_KEY` trong `.env.local`): đọc máy qua API, tải file lên thư mục ảnh của web, đường dẫn lưu MySQL. Dựng lại thì bản cũ bị thay |
+| `npm run migrate:wp -- --thu` | Chạy thử chuyển sản phẩm từ WordPress cũ, xem phần dưới |
 | `npm run typecheck`, `npm run lint` | Kiểm tra kiểu và lint |
 
 ## Sửa nội dung ở đâu
@@ -29,7 +34,7 @@ npm run dev        # http://localhost:4310
 | Danh mục và đoạn tư vấn cuối trang | `src/content/categories.ts` |
 | Landing quảng cáo `/lp/<keyword>` | `src/content/landings.ts` |
 | Câu hỏi thường gặp, chính sách | `src/content/faq.ts`, `src/content/policies.ts` |
-| Chuyển hướng URL cũ | `src/content/redirects.ts` |
+| Chuyển hướng URL cũ của WordPress (`/?product=…`) | `src/content/redirects.ts` |
 
 Trong `site.ts`, mục nào đang là `null` thì giao diện tự ẩn hoặc dùng câu trung tính. Điền vào là hiện.
 
@@ -72,37 +77,84 @@ File tải lên lưu trong `MEDIA_DIR` và phát qua `/media/…`. Giới hạn:
 
 Có đơn hoặc yêu cầu báo giá thì gửi email (SMTP) và/hoặc Telegram, xem `.env.example`. Gửi sau khi đã trả lời khách nên không làm chậm form. Chưa cấu hình thì chỉ ghi log. Khách bấm "Thêm vào giỏ" cũng báo Telegram (không gửi email), mỗi người tối đa 15 tin trong 10 phút.
 
-## Telegram: hai nhóm, một bot
+## Telegram: hai nhóm, một bot (riêng của web này)
 
 | Nhóm | Biến | Bot làm gì |
 | --- | --- | --- |
-| LIOA Cu Don Hang | `TELEGRAM_CHAT_ID` | Gửi tin: đơn mới, khách thêm vào giỏ, form báo giá, gọi lại, thu mua, sửa chữa |
+| Đơn hàng | `TELEGRAM_CHAT_ID` | Gửi tin: đơn mới, khách thêm vào giỏ, form báo giá, gọi lại, thu mua, sửa chữa. Tin có link tên miền khách đặt |
 | Viết bài | `TELEGRAM_INBOX_CHAT_ID` | Đọc tin: kỹ thuật viên đăng ảnh, video, ghi chú từng máy; web tải ảnh về `MEDIA_DIR` |
 
-Cài đặt: đặt `TELEGRAM_BOT_TOKEN` và `CONTENT_API_KEY`, deploy, vào `/quan-tri/telegram` bấm "Nối bot với web". Thêm bot vào 2 nhóm (nhóm viết bài: cho bot làm quản trị viên để thấy mọi tin), gõ `/chatid` trong từng nhóm, điền 2 biến chat id rồi deploy lại.
+Tạo **bot mới** bằng @BotFather, không dùng bot của lioacu: mỗi bot chỉ có một webhook, nối bot cũ vào đây thì
+lioacu ngừng nhận tin nhóm viết bài. Cài đặt: đặt `TELEGRAM_BOT_TOKEN` và `CONTENT_API_KEY` trên cả 2 site, deploy,
+vào `https://lioahanoi.com/quan-tri/telegram` bấm "Nối bot với web" (chỉ bấm ở một tên miền; database chung nên
+tin vào site nào cũng như nhau). Thêm bot vào 2 nhóm mới (nhóm viết bài: cho bot làm quản trị viên để thấy mọi tin), gõ
+`/chatid` trong từng nhóm, điền 2 biến chat id trên cả 2 site rồi deploy lại.
 
 Gom tin thành máy: album (gửi nhiều ảnh một lần) là một máy; reply vào tin cũ là bổ sung cho máy đó; trong 10 phút, ảnh không chú thích hoặc chữ gửi tách khỏi ảnh được gộp vào máy vừa đăng. Bot thả 👍 vào tin mở máy mới. Ảnh, video quá 20 MB bot không tải được (giới hạn của Telegram), bot trả lời ngay trong nhóm.
 
 Viết bài: trong Claude Code gõ `/viet-bai-telegram` (`.claude/skills/viet-bai-telegram`). Claude đọc `GET /api/content/telegram`, xem ảnh, viết bài rồi `POST /api/content/products`; sản phẩm thêm vào ở dạng ẩn, mã SKU `TG<số tin>`. Claude cũng ghi hồ sơ ngoại hình 3D theo ảnh gốc (`PATCH /api/content/products/<slug>`) rồi dựng ảnh 3D và video giới thiệu bằng `npm run media -- --api <slug>`: file tải lên thư mục ảnh của web, đường dẫn lưu MySQL, không vào git, không cần deploy. Video thợ quay hiện trước video giới thiệu. Duyệt và bật hiện ở `/quan-tri/san-pham`. Cần `CONTENT_API_KEY` và `CONTENT_API_URL` trong `.env.local` trên máy chạy Claude.
 
-## Đưa lên Hostinger (Node.js)
+## Đưa lên Hostinger: 2 tên miền, chung database
 
-1. hPanel → Websites → site Node.js → Deployments: nối repo GitHub, nhánh `main`. Lệnh build `npm run build`, lệnh chạy `npm start`, Node 20 trở lên.
-2. Databases → tạo MySQL database và user. Ghi lại tên database, user, mật khẩu.
-3. Tạo thư mục chứa file tải lên ngoài thư mục code, ví dụ `/home/<tài khoản>/lioa-media` (File Manager hoặc SSH).
-4. Deployments → Environment variables, thêm:
-   - `NEXT_PUBLIC_SITE_URL` (địa chỉ web hiện tại; đổi khi chuyển tên miền), `NEXT_PUBLIC_GTM_ID`
+Mỗi tên miền là một site Node.js trên Hostinger, cùng nối repo này. Hai site có chung biến môi trường, chỉ khác
+`NEXT_PUBLIC_SITE_URL`.
+
+1. Databases → tạo **một** MySQL database và user mới cho web này (không dùng database của lioacu, không dùng
+   database của WordPress).
+2. Tạo thư mục ảnh ngoài thư mục code, ví dụ `/home/<tài khoản>/lioahanoi-media`. Hai site phải nằm cùng tài khoản
+   Hostinger để cùng đọc thư mục này.
+3. hPanel → Websites → thêm site Node.js cho `lioahanoi.com`, Deployments: nối repo GitHub `vanthuylioa-tech/lioahanoi`,
+   nhánh `main`. Lệnh build `npm run build`, lệnh chạy `npm start`, Node 20 trở lên.
+4. Environment variables (xem `.env.example`):
+   - `NEXT_PUBLIC_SITE_URL=https://lioahanoi.com`, `NEXT_PUBLIC_GTM_ID` (container GTM riêng nếu chạy quảng cáo)
    - `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`
-   - `ADMIN_PASSWORD`, `MEDIA_DIR`
-   - SMTP và Telegram nếu dùng: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_INBOX_CHAT_ID`, `CONTENT_API_KEY`
-5. Deploy lại. Biến `NEXT_PUBLIC_*` được gắn vào lúc build, đổi biến này phải build lại.
-6. Mở `/quan-tri`, đăng nhập, kiểm tra danh sách sản phẩm. Đặt thử một đơn để xem tồn kho trừ và tin báo về.
+   - `ADMIN_PASSWORD`, `MEDIA_DIR`, `CONTENT_API_KEY`
+   - SMTP và Telegram nếu dùng: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_INBOX_CHAT_ID`
+5. Lặp lại bước 3–4 cho `lioachinhhang.com`, mọi biến giống hệt, trừ `NEXT_PUBLIC_SITE_URL=https://lioachinhhang.com`.
+6. Trỏ DNS: `lioahanoi.com` hiện đang ở DNS parking của Hostinger; `lioachinhhang.com` (nameserver zonedns.vn) đang trỏ
+   về WordPress, đổi bản ghi A sang site Node.js mới khi đã chuyển dữ liệu xong. `www.` được 301 về tên miền không www.
+7. Deploy. Biến `NEXT_PUBLIC_*` được gắn vào lúc build, đổi biến này phải build lại.
+8. Mở `/quan-tri` ở một tên miền, đăng nhập, kiểm tra sản phẩm. Đặt thử một đơn ở mỗi tên miền.
 
-Tên miền lioacu.com đã chuyển sang site Node.js (19/12/2026); web WordPress cũ nay ở https://modern-palegreen-pelican-37.hostingersite.com. `www.lioacu.com` được 301 về `lioacu.com`. Đường dẫn sản phẩm giữ nguyên slug cũ; slug có emoji hoặc chữ hoa được 301 về bản đã làm sạch, danh mục cũ 301 theo `src/content/redirects.ts`.
+Lưu ý khi chạy 2 site:
+
+- Sửa ở trang quản trị của tên miền nào thì tên miền đó làm mới ngay; tên miền kia thấy thay đổi sau tối đa 10 phút
+  (trang danh mục, sản phẩm giữ 10 phút). Trang chủ, giỏ hàng, đặt hàng, tồn kho luôn đọc database nên luôn đúng.
+- Mỗi tên miền tự khai canonical về chính nó, nên Google thấy 2 web giống nhau. Nếu chỉ muốn một tên miền lên Google,
+  báo để thêm canonical chung (ví dụ mọi trang của lioachinhhang.com trỏ canonical về lioahanoi.com).
+
+## Chuyển dữ liệu từ WordPress cũ
+
+`npm run migrate:wp` đọc sản phẩm WooCommerce trong MySQL của WordPress (chỉ SELECT, không sửa gì) và thêm vào web
+mới qua API nội dung (`CONTENT_API_URL`, `CONTENT_API_KEY`), ảnh tải về rồi đẩy lên `MEDIA_DIR` dạng WebP. Không cần
+mở database mới ra ngoài.
+
+- Giữ slug cũ (đã bỏ emoji, chữ hoa), SKU `SP<id cũ>`. Link `/?product=<slug>`, `/?product_cat=<slug>` cũ chuyển 301
+  sang trang mới, giữ `gclid`, `utm_*`.
+- Sản phẩm đang hiện thì hiện ngay; bản nháp, riêng tư thì thêm ở dạng ẩn. `--an` thêm tất cả ở dạng ẩn để duyệt trước.
+- Model, công suất, số pha, dải điện vào, kích thước, cân nặng đoán từ tên và danh sách "Thông tin sản phẩm" trong
+  mô tả; dòng giá trong mô tả bị bỏ (giá lấy từ WooCommerce). Mọi máy mặc định là hàng mới, trừ khi tên ghi
+  "đã qua sử dụng", "siêu lướt".
+- Máy đã có trên web mới (trùng slug) thì bỏ qua: lỗi giữa chừng thì chạy lại.
+- Chỉ chuyển sản phẩm. Lệnh in số đơn hàng, bài viết, trang trong WordPress để biết còn gì chưa chuyển.
+
+Các bước:
+
+1. hPanel → Databases → database của WordPress: ghi tên database, user (mật khẩu ở `wp-config.php` nếu quên), bật
+   **Remote MySQL** cho IP máy chạy lệnh; host là địa chỉ hPanel ghi ở mục Remote MySQL.
+2. Điền vào `.env.local`: `WP_DB_HOST`, `WP_DB_USER`, `WP_DB_PASSWORD`, `WP_DB_NAME`,
+   `WP_URL=https://blueviolet-chamois-888743.hostingersite.com`, `CONTENT_API_URL` (web mới đã deploy, hoặc tên
+   miền tạm của site Node.js), `CONTENT_API_KEY`.
+3. `npm run migrate:wp -- --thu`: đọc và kiểm tra, ghi bảng đối chiếu `.data/migrate-wordpress.json`, không tải gì lên.
+4. `npm run migrate:wp`: chuyển thật. Xong thì tắt Remote MySQL.
+
+Chưa có thông tin database thì `npm run migrate:wp -- --nguon=api` đọc API công khai của WooCommerce (cần `WP_URL`):
+cùng kết quả cho sản phẩm đang hiện, không thấy bản nháp.
 
 ## Google Ads
 
-Bản production tải container GTM-T4JJR73 (đổi bằng `NEXT_PUBLIC_GTM_ID`). Trong container có Conversion Linker, thẻ Google AW-982075291 và thẻ chuyển đổi Google Ads: `click_call` → hotline, `click_zalo` → zalo, `submit_quote` → Gửi form báo giá, `purchase` → Website sale (kèm giá trị và mã đơn). Web đẩy các sự kiện sau vào `dataLayer`:
+Web chỉ tải GTM khi đặt `NEXT_PUBLIC_GTM_ID` (không dùng container GTM-T4JJR73 của lioacu). Tạo container mới, gắn
+thẻ Google Ads của tài khoản quảng cáo dành cho web này. Web đẩy các sự kiện sau vào `dataLayer`:
 
 | Sự kiện | Dữ liệu kèm |
 | --- | --- |
@@ -111,4 +163,5 @@ Bản production tải container GTM-T4JJR73 (đổi bằng `NEXT_PUBLIC_GTM_ID`
 | `add_to_cart` | `ecommerce` |
 | `purchase` | `ecommerce`, `user_data.phone_number` |
 
-`user_data.phone_number` ở dạng +84…, dùng cho Enhanced Conversions. Feed Merchant Center: `/merchant-feed.xml`; máy chưa có ảnh không nằm trong feed.
+`user_data.phone_number` ở dạng +84…, dùng cho Enhanced Conversions. Feed Merchant Center: `/merchant-feed.xml` trên
+từng tên miền; máy chưa có ảnh không nằm trong feed.

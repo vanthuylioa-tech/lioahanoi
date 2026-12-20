@@ -9,7 +9,7 @@ import { localBusinessSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
   title: "Cửa hàng & liên hệ",
-  description: "3 cửa hàng LIOA Cũ tại Hà Nội: Hà Đông, 1031 Giải Phóng, KĐT Thanh Hà. Mở cửa tất cả các ngày.",
+  description: `3 cửa hàng ${site.name} tại Hà Nội: Hà Đông, 1031 Giải Phóng, KĐT Thanh Hà. Mở cửa tất cả các ngày.`,
   alternates: { canonical: "/cua-hang" },
 };
 

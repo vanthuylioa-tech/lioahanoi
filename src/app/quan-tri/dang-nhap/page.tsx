@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { site } from "@/content/site";
 import { adminEnabled, isAdmin } from "@/server/admin-auth";
 import { LoginForm } from "./login-form";
 
@@ -8,7 +9,7 @@ export default async function LoginPage() {
   if (await isAdmin()) redirect("/quan-tri");
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-5 px-5">
-      <h1 className="text-2xl font-extrabold">Quản trị LIOA Cũ</h1>
+      <h1 className="text-2xl font-extrabold">Quản trị {site.name}</h1>
       {adminEnabled() ? (
         <LoginForm />
       ) : (

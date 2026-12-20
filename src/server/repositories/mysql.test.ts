@@ -4,8 +4,7 @@
  * Không có biến này thì bỏ qua.
  */
 import mysql from "mysql2/promise";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { oldProducts } from "@/content/redirects";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Order, Product } from "@/lib/types";
 import { seedProducts } from "@/test/sample-products";
 import { StockConflictError } from "./types";
@@ -13,7 +12,11 @@ import { StockConflictError } from "./types";
 const url = process.env.TEST_DATABASE_URL;
 
 /** Một sản phẩm đã bỏ (slug nằm trong oldProducts): khởi động lại web thì tự ẩn */
-const [oldSlug] = Object.keys(oldProducts);
+const oldSlug = "may-da-bo-trung-bai";
+vi.mock("@/content/redirects", async (original) => ({
+  ...(await original<typeof import("@/content/redirects")>()),
+  oldProducts: { "may-da-bo-trung-bai": "/san-pham/on-ap-lioa-dri-5kva" },
+}));
 const oldProduct: Product = {
   ...seedProducts[0],
   slug: oldSlug,
@@ -54,7 +57,18 @@ describe.skipIf(!url)("MySQL", async () => {
   });
 
   it("tự tạo bảng, lưu sản phẩm và đọc ra giống hệt dữ liệu đã lưu", async () => {
-    expect(await repo.mysqlRepositories.catalog.listProducts()).toEqual(seedProducts);
+    // Cột look, still_image (hồ sơ 3D) đọc ra null khi chưa dựng
+    // tồn kho từng cửa hàng đọc ra theo mã cửa hàng (ORDER BY store_id)
+    const stored = seedProducts.map((p) => ({
+      ...p,
+      look: null,
+      stillImage: null,
+      variants: p.variants.map((v) => ({
+        ...v,
+        storeStock: [...v.storeStock].sort((a, b) => a.storeId.localeCompare(b.storeId)),
+      })),
+    }));
+    expect(await repo.mysqlRepositories.catalog.listProducts()).toEqual(stored);
   });
 
   it("sản phẩm đã bỏ bị ẩn khi khởi động nhưng dữ liệu còn nguyên", async () => {
@@ -64,7 +78,7 @@ describe.skipIf(!url)("MySQL", async () => {
     await repo.closePool(); // lần đọc sau coi như web vừa khởi động lại
     expect(await catalog.getProduct(slug)).toBeNull();
     expect(await admin.getProductForEdit(slug)).toEqual({
-      product: oldProduct,
+      product: { ...oldProduct, look: null, stillImage: null },
       published: false,
     });
   });

@@ -14,15 +14,15 @@ const beVietnam = Be_Vietnam_Pro({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: "Ổn áp LIOA chính hãng, giá thanh lý | LIOA Cũ", template: "%s | LIOA Cũ" },
+  title: { default: `Ổn áp LIOA chính hãng, hàng mới 100% | ${site.name}`, template: `%s | ${site.name}` },
   description: site.description,
   openGraph: { siteName: site.name, locale: "vi_VN", type: "website" },
 };
 
 export const viewport: Viewport = { themeColor: "#c9332f" };
 
-// Bản build production mặc định dùng container của lioacu.com; đặt NEXT_PUBLIC_GTM_ID="" để tắt
-const gtmId = process.env.NEXT_PUBLIC_GTM_ID ?? (process.env.NODE_ENV === "production" ? "GTM-T4JJR73" : undefined);
+// Chỉ tải GTM khi đặt NEXT_PUBLIC_GTM_ID (container riêng của web này, không dùng chung với lioacu.com)
+const gtmId = process.env.NEXT_PUBLIC_GTM_ID || undefined;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

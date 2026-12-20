@@ -1,12 +1,12 @@
 ---
 name: viet-bai-telegram
-description: Lấy các máy kỹ thuật viên đăng trong nhóm Telegram "viết bài" của web LIOA Cũ (lioacu.com), xem ảnh, viết bài sản phẩm, vẽ mô hình 3D theo ảnh gốc, dựng video giới thiệu, gắn video thợ quay, rồi thêm vào web ở dạng ẩn để chủ shop duyệt. Dùng khi người dùng bảo viết bài từ Telegram, lấy máy mới từ nhóm, hoặc gõ /viet-bai-telegram.
+description: Lấy các máy kỹ thuật viên đăng trong nhóm Telegram "viết bài" của web LIOA Chính Hãng (lioahanoi.com, lioachinhhang.com), xem ảnh, viết bài sản phẩm, vẽ mô hình 3D theo ảnh gốc, dựng video giới thiệu, gắn video thợ quay, rồi thêm vào web ở dạng ẩn để chủ shop duyệt. Dùng khi người dùng bảo viết bài từ Telegram, lấy máy mới từ nhóm, hoặc gõ /viet-bai-telegram.
 ---
 
 # Viết bài từ nhóm Telegram "viết bài"
 
 Kỹ thuật viên đăng ảnh, video và ghi chú từng máy vào nhóm. Web (bot @LIOA_Cu_Don_Hang_bot) đã lưu
-sẵn mỗi máy thành một "tin" có ảnh trên lioacu.com. Việc của Claude, **mỗi máy đủ cả 4 phần**:
+sẵn mỗi máy thành một "tin" có ảnh trên web (CONTENT_API_URL). Việc của Claude, **mỗi máy đủ cả 4 phần**:
 
 1. Bài viết (thêm sản phẩm ẩn qua API)
 2. Mô hình 3D vẽ theo ảnh gốc của máy
