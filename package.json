@@ -1,0 +1,45 @@
+{
+  "name": "lioacu",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 4310",
+    "build": "next build",
+    "start": "next start -p ${PORT:-4310}",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "media": "node --env-file-if-exists=.env.local scripts/media/run.mjs"
+  },
+  "dependencies": {
+    "@google/model-viewer": "^4.4.0",
+    "mysql2": "^3.27.0",
+    "next": "15.5.31",
+    "nodemailer": "^10.6.8",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "three": "^0.183.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^22.20.8",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.31",
+    "mediabunny": "^1.66.8",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "postcss": "^8.5.23"
+  }
+}
