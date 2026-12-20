@@ -24,6 +24,20 @@ export function middleware(request: NextRequest) {
   if (pathname.length > 1 && pathname.endsWith("/")) {
     return NextResponse.redirect(new URL(`/${pathname.replace(/^\/+|\/+$/g, "")}${search}`, request.url), 301);
   }
+
+  if (pathname === "/") {
+    // Trợ lý AI xin Markdown thì trả bản Markdown của trang chủ, đỡ tốn token hơn HTML
+    const wantsMarkdown = /text\/markdown/i.test(request.headers.get("accept") ?? "");
+    const response = wantsMarkdown
+      ? NextResponse.rewrite(new URL("/index.md", request.url))
+      : NextResponse.next();
+    response.headers.set("Vary", "Accept");
+    response.headers.set(
+      "Link",
+      '</llms.txt>; rel="alternate"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"',
+    );
+    return response;
+  }
   return NextResponse.next();
 }
 

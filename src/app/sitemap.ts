@@ -20,7 +20,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/sua-chua-on-ap",
     "/thu-mua-may-cu",
     "/bao-gia",
+    "/gioi-thieu",
     ...policies.map((p) => `/chinh-sach/${p.slug}`),
   ];
-  return paths.map((path) => ({ url: `${site.url}${path}` }));
+  // Trang sản phẩm: lần sửa cuối của sản phẩm; trang khác hiện danh sách máy nên lấy lần sửa mới nhất
+  const productDates = new Map(products.map((p) => [`/san-pham/${p.slug}`, p.updatedAt]));
+  const latest = products.map((p) => p.updatedAt).filter(Boolean).sort().at(-1);
+  return paths.map((path) => {
+    const lastModified = productDates.get(path) ?? latest;
+    return { url: `${site.url}${path}`, ...(lastModified && { lastModified }) };
+  });
 }

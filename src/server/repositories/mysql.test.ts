@@ -63,6 +63,7 @@ describe.skipIf(!url)("MySQL", async () => {
       ...p,
       look: null,
       stillImage: null,
+      updatedAt: expect.any(String),
       variants: p.variants.map((v) => ({
         ...v,
         storeStock: [...v.storeStock].sort((a, b) => a.storeId.localeCompare(b.storeId)),

@@ -79,6 +79,8 @@ export interface Product {
   look?: Look | null;
   /** Ảnh tĩnh của mô hình 3D trong MEDIA_DIR (/media/…) */
   stillImage?: string | null;
+  /** Lần sửa cuối (ISO), dùng cho <lastmod> của sitemap */
+  updatedAt?: string;
 }
 
 /** Dạng phẳng cho lưới sản phẩm: một thẻ = một model + một tình trạng. */

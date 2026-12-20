@@ -209,6 +209,7 @@ async function loadProducts(where: string, params: unknown[]) {
       interiorImages: parseJson(r.interior_images),
       look: r.look ? parseJson(r.look) : null,
       stillImage: r.still_image ?? null,
+      updatedAt: toIso(r.updated_at),
       variants: variants
         .filter((v) => v.product_id === r.id)
         .map((v) => ({

@@ -11,6 +11,14 @@ const nextConfig: NextConfig = {
     // Thêm tên miền kho ảnh (S3, Cloudinary…) vào đây nếu ảnh không nằm trong /public
     remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com" }],
   },
+  // Đường dẫn tiếng Anh quen thuộc với trợ lý AI, trỏ vào trang tiếng Việt sẵn có (canonical vẫn là trang tiếng Việt)
+  async rewrites() {
+    return [
+      { source: "/about", destination: "/gioi-thieu" },
+      { source: "/contact", destination: "/cua-hang" },
+      { source: "/privacy", destination: "/chinh-sach/bao-mat" },
+    ];
+  },
   async headers() {
     return [
       {

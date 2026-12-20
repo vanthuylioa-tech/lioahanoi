@@ -33,12 +33,19 @@ export function Footer() {
         </nav>
         <nav aria-label="Hỗ trợ" className="flex flex-col gap-2">
           <b className="text-white">Hỗ trợ</b>
-          {supportLinks.map((l) => (
+          {supportLinks.filter((l) => l.href !== "/cua-hang").map((l) => (
             <Link key={l.href} href={l.href} className={linkClass}>
               {l.label}
             </Link>
           ))}
-          <Link href="/chinh-sach/bao-mat" className={linkClass}>
+          {/* /about, /contact, /privacy: đường dẫn trợ lý AI dò để biết đây là doanh nghiệp thật (next.config.ts) */}
+          <Link href="/about" className={linkClass}>
+            Giới thiệu
+          </Link>
+          <Link href="/contact" className={linkClass}>
+            Cửa hàng & liên hệ
+          </Link>
+          <Link href="/privacy" className={linkClass}>
             Chính sách bảo mật
           </Link>
         </nav>

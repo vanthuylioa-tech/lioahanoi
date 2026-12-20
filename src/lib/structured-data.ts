@@ -2,7 +2,7 @@ import { site, storeAddress } from "@/content/site";
 import { conditions } from "./conditions";
 import { variantHref } from "./listing";
 import { videosOf } from "./product-media";
-import type { Product } from "./types";
+import type { ListingItem, Product } from "./types";
 
 const abs = (path: string) => new URL(path, site.url).toString();
 
@@ -104,4 +104,102 @@ export function videoSchemas(product: Product) {
     if (!video.src || !video.poster) return [];
     return [{ ...base, thumbnailUrl: abs(video.poster), contentUrl: abs(video.src) }];
   });
+}
+
+/** Hai tên miền của cùng một cửa hàng: mỗi bên khai báo bên kia là cùng thực thể */
+const SITE_DOMAINS = ["https://lioahanoi.com", "https://lioachinhhang.com"];
+
+export const organizationId = () => abs("/#organization");
+
+/** Doanh nghiệp chủ quản: đứng đầu JSON-LD trang chủ để máy đọc biết ai bán, liên hệ ra sao */
+export function organizationSchema() {
+  const [main] = site.stores;
+  const sameAs = [site.facebookUrl, site.zaloUrl, ...SITE_DOMAINS.filter((d) => d !== site.url)].filter(
+    (url): url is string => Boolean(url),
+  );
+  return {
+    "@type": "Organization",
+    "@id": organizationId(),
+    name: site.name,
+    legalName: site.legalName,
+    description: site.description,
+    url: abs("/"),
+    logo: abs("/icon.png"),
+    telephone: site.hotline.tel,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: main.street,
+      addressLocality: main.district,
+      addressRegion: "Hà Nội",
+      addressCountry: "VN",
+    },
+    contactPoint: [site.hotline, site.hotline2].map((h) => ({
+      "@type": "ContactPoint",
+      telephone: h.tel,
+      contactType: "sales",
+      areaServed: "VN",
+      availableLanguage: "vi",
+    })),
+    ...(sameAs.length > 0 && { sameAs }),
+  };
+}
+
+/** Ô tìm kiếm của web, để công cụ tìm kiếm và trợ lý AI biết cách tra sản phẩm */
+export function websiteSchema() {
+  return {
+    "@type": "WebSite",
+    "@id": abs("/#website"),
+    name: site.name,
+    url: abs("/"),
+    inLanguage: "vi",
+    publisher: { "@id": organizationId() },
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: `${abs("/tim-kiem")}?q={search_term_string}` },
+      "query-input": "required name=search_term_string",
+    },
+  };
+}
+
+/** Danh sách máy kèm giá thật, đọc được mà không cần chạy JavaScript */
+export function productListSchema(items: ListingItem[]) {
+  return {
+    "@type": "ItemList",
+    name: `Sản phẩm ${site.name}`,
+    numberOfItems: items.length,
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "Product",
+        name: item.name,
+        sku: item.sku,
+        mpn: item.model,
+        brand: { "@type": "Brand", name: item.brand },
+        url: abs(item.href),
+        ...(item.image && { image: abs(item.image.src) }),
+        offers: {
+          "@type": "Offer",
+          price: item.price,
+          priceCurrency: "VND",
+          itemCondition: conditions[item.condition].schema,
+          availability: item.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+          seller: { "@id": organizationId() },
+        },
+      },
+    })),
+  };
+}
+
+/** JSON-LD trang chủ: doanh nghiệp, web, các cửa hàng và máy đang bán */
+export function homeSchema(items: ListingItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      organizationSchema(),
+      websiteSchema(),
+      ...localBusinessSchema()["@graph"].map((store) => ({ ...store, parentOrganization: { "@id": organizationId() } })),
+      productListSchema(items),
+    ],
+  };
 }

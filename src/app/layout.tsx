@@ -3,6 +3,7 @@ import { Be_Vietnam_Pro } from "next/font/google";
 import Script from "next/script";
 import type { ReactNode } from "react";
 import { site } from "@/content/site";
+import { WebMcpTools } from "@/components/webmcp-tools";
 import "./globals.css";
 
 const beVietnam = Be_Vietnam_Pro({
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="vi" className={beVietnam.variable}>
       <body>
         {children}
+        <WebMcpTools />
         {gtmId && (
           <>
             <Script id="gtm" strategy="afterInteractive">

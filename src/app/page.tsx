@@ -18,7 +18,7 @@ import { StoreCards } from "@/components/ui/store-cards";
 import { homeFaq } from "@/content/faq";
 import { site } from "@/content/site";
 import { formatShortVnd } from "@/lib/format";
-import { localBusinessSchema } from "@/lib/structured-data";
+import { homeSchema } from "@/lib/structured-data";
 import type { ListingItem } from "@/lib/types";
 import { getListing } from "@/server/catalog";
 import { db } from "@/server/repositories";
@@ -341,7 +341,7 @@ export default async function HomePage() {
             />
           </section>
         </div>
-        <JsonLd data={localBusinessSchema()} />
+        <JsonLd data={homeSchema(available.slice(0, 24))} />
       </main>
     </ShopShell>
   );
