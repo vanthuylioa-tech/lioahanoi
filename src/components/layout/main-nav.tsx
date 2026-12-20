@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/icons";
 import { categories } from "@/content/categories";
 import { categoryIcons } from "@/content/navigation";
-import { usedSiteUrl } from "@/content/site";
 
 const tools = [
   { href: "/chon-cong-suat", label: "Chọn công suất" },
@@ -20,7 +19,7 @@ const linkClass =
 
 /**
  * Thanh danh mục xanh trên desktop; mục đang xem có gạch vàng. Web này bán hàng mới nên không hiện
- * "Giá thanh lý"; thay vào đó là nút vàng mời khách muốn mua rẻ sang web máy cũ lioacu.com.
+ * "Giá thanh lý" và không mời khách sang web máy cũ.
  */
 export function MainNav() {
   const pathname = usePathname();
@@ -43,15 +42,6 @@ export function MainNav() {
               </Link>
             );
           })}
-        <a
-          href={usedSiteUrl("menu")}
-          target="_blank"
-          rel="noopener"
-          className="btn sheen btn-volt ml-1.5 h-8 shrink-0 gap-1.5! rounded-full! px-3.5!"
-        >
-          <Icon name="tag" size={15} />
-          Máy cũ giá rẻ ↗
-        </a>
         </span>
         <span className="-mr-2 ml-auto flex h-full xl:-mr-2.5">
           {tools.map((t) => (
