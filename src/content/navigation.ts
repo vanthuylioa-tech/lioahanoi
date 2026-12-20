@@ -14,6 +14,6 @@ export const supportLinks = [
   { label: "Chính sách bảo hành", href: "/chinh-sach/bao-hanh" },
   { label: "Giao hàng & lắp đặt", href: "/chinh-sach/giao-hang-lap-dat" },
   { label: "Sửa chữa ổn áp", href: "/sua-chua-on-ap" },
-  { label: "Thu mua ổn áp cũ", href: "/thu-mua-may-cu" },
+  { label: "Thu cũ đổi mới", href: "/thu-mua-may-cu" },
   { label: "Cửa hàng & liên hệ", href: "/cua-hang" },
 ];

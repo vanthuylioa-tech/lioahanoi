@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { categories } from "@/content/categories";
-import { getLanding, pickLandingItems } from "@/content/landings";
+import { getLanding, pickLandingItems, usedLandingPath } from "@/content/landings";
 import { oldCategories, oldProducts } from "@/content/redirects";
 import { seedProducts } from "@/test/sample-products";
 import { recommendCapacity } from "./capacity";
@@ -168,13 +168,12 @@ describe("trang quảng cáo", () => {
   const item = (sku: string, kva: number, price: number, extra: Partial<ListingItem> = {}) =>
     ({ sku, kva, price, phase: 1, stock: null, condition: "loai-a", image: { src: "/media/x.webp", alt: "" }, ...extra }) as ListingItem;
 
-  it("1 pha cũ: mỗi mức công suất một máy rẻ nhất, bỏ máy mới và máy hết hàng", () => {
-    const landing = getLanding("on-ap-lioa-1-pha-cu")!;
+  it("1 pha: mỗi mức công suất một máy rẻ nhất, bỏ máy hết hàng và máy 3 pha", () => {
+    const landing = getLanding("on-ap-lioa-1-pha")!;
     const picked = pickLandingItems(landing, [
       item("20", 20, 6_800_000),
       item("10-dat", 10, 4_000_000),
-      item("10-re", 10, 3_000_000),
-      item("10-moi", 10, 2_000_000, { condition: "moi" }),
+      item("10-re", 10, 3_000_000, { condition: "moi" }),
       item("7.5-het", 7.5, 1_000_000, { stock: 0 }),
       item("7.5", 7.5, 2_650_000),
       item("5", 5, 1_800_000),
@@ -182,5 +181,11 @@ describe("trang quảng cáo", () => {
     ]);
     // 15kVA không có máy nên lấy máy rẻ nhất còn lại cho đủ 4
     expect(picked.map((i) => i.sku)).toEqual(["5", "7.5", "10-re", "10-dat"]);
+  });
+
+  it("từ khoá máy cũ chuyển sang lioacu.com, từ khoá hàng mới thì không", () => {
+    expect(usedLandingPath("on-ap-lioa-1-pha-cu")).toBe("/lp/on-ap-lioa-1-pha-cu");
+    expect(usedLandingPath("on-ap-lioa-1-pha")).toBeNull();
+    expect(getLanding("on-ap-lioa-1-pha-cu")).toBeUndefined();
   });
 });

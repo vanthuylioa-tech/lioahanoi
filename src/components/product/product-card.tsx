@@ -39,7 +39,7 @@ export function ProductCard({
         <ProductPhoto image={item.image} sizes="(min-width: 1024px) 290px, (min-width: 768px) 33vw, 50vw" />
         <div className="absolute top-2 left-2 flex flex-wrap gap-1 md:top-2.5 md:left-2.5 lg:top-3 lg:left-3">
           {discount > 0 && (
-            <span className="rounded-full bg-action px-2.5 py-1 text-[11px] font-bold text-white lg:text-xs">
+            <span className="rounded-full bg-hot px-2.5 py-1 text-[11px] font-bold text-white lg:text-xs">
               -{discount}%
             </span>
           )}
@@ -68,10 +68,10 @@ export function ProductCard({
         </div>
         {showStockBar && !!item.stock && item.stock <= 5 && (
           <div className="flex flex-col gap-1">
-            <span className="h-1.5 rounded-full bg-action-100">
-              <span className="block h-full rounded-full bg-action" style={{ width: stockBarWidth(item.stock) }} />
+            <span className="h-1.5 rounded-full bg-hot-50">
+              <span className="block h-full rounded-full bg-hot" style={{ width: stockBarWidth(item.stock) }} />
             </span>
-            <span className="text-[11px] font-semibold text-action-700 lg:text-xs">Chỉ còn {item.stock} máy</span>
+            <span className="text-[11px] font-semibold text-hot-700 lg:text-xs">Chỉ còn {item.stock} máy</span>
           </div>
         )}
         {layout !== "compact" && (

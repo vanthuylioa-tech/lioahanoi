@@ -88,7 +88,7 @@ export default function RepairPage() {
         <ol className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {steps.map((s, i) => (
             <li key={s.title} className="flex gap-4 lg:flex-col">
-              <span className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-[#d9534c] to-action-700 text-white lg:size-16">
+              <span className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-[#3a78d4] to-action-700 text-white lg:size-16">
                 <Icon name={s.icon} size={28} strokeWidth={1.8} />
                 <span className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-volt text-xs font-extrabold text-coal ring-3 ring-white">
                   {i + 1}

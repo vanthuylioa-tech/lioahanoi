@@ -4,6 +4,7 @@ import { SimplePage } from "@/components/layout/simple-page";
 import { SearchForm } from "@/components/layout/search-form";
 import { ProductCard } from "@/components/product/product-card";
 import { ZaloLink } from "@/components/ui/contact-links";
+import { site, usedSiteUrl } from "@/content/site";
 import { searchListing } from "@/server/catalog";
 
 export const metadata: Metadata = { title: "Tìm kiếm", robots: { index: false } };
@@ -35,7 +36,17 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <p className="text-[15px] leading-6 text-body">
             Thử gõ ngắn hơn, ví dụ “DRI 10kVA” hoặc “3 pha”. Hoặc nhắn Zalo để chúng tôi tìm máy giúp.
           </p>
-          <ZaloLink placement="search_empty" className="btn h-12 btn-zalo">Nhắn Zalo tìm máy</ZaloLink>
+          <div className="flex flex-wrap gap-3">
+            <ZaloLink placement="search_empty" className="btn h-12 btn-zalo">Nhắn Zalo tìm máy</ZaloLink>
+            <a
+              href={usedSiteUrl("search-empty", `/tim-kiem?q=${encodeURIComponent(query)}`)}
+              target="_blank"
+              rel="noopener"
+              className="btn h-12 btn-volt"
+            >
+              Tìm “{query}” trong máy cũ tại {site.usedSite.name} ↗
+            </a>
+          </div>
         </div>
       )}
     </SimplePage>

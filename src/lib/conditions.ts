@@ -11,13 +11,13 @@ interface ConditionInfo {
   merchant: "new" | "used";
 }
 
-/** Thang tình trạng thống nhất: Mới tồn kho → Siêu lướt 99% → Loại A → Loại B */
+/** Thang tình trạng thống nhất: Mới 100% → Siêu lướt 99% → Loại A → Loại B (web này chỉ bán hàng mới) */
 export const conditions: Record<ConditionId, ConditionInfo> = {
   moi: {
-    label: "Mới · Hàng tồn kho",
-    short: "Mới tồn kho",
+    label: "Mới 100% · Chính hãng",
+    short: "Mới 100%",
     badgeClass: "bg-link-50 text-link-800",
-    description: "Chưa qua sử dụng, hàng tồn kho",
+    description: "Nguyên đai nguyên kiện, chưa qua sử dụng",
     schema: "https://schema.org/NewCondition",
     merchant: "new",
   },

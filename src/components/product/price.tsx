@@ -11,7 +11,7 @@ export function Price({
 }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-2">
-      <b className={`font-extrabold text-action tabular-nums ${className}`}>{formatVnd(price)}</b>
+      <b className={`font-extrabold text-hot tabular-nums ${className}`}>{formatVnd(price)}</b>
       {compareAt && compareAt > price && (
         <s className="text-xs text-muted tabular-nums lg:text-sm">
           <span className="sr-only">Giá cũ </span>

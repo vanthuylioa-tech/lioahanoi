@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: site.name, locale: "vi_VN", type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#c9332f" };
+export const viewport: Viewport = { themeColor: "#1b54a8" };
 
 // Chỉ tải GTM khi đặt NEXT_PUBLIC_GTM_ID (container riêng của web này, không dùng chung với lioacu.com)
 const gtmId = process.env.NEXT_PUBLIC_GTM_ID || undefined;

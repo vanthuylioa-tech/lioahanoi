@@ -18,15 +18,19 @@ export interface Landing {
   ticks: string[];
 }
 
-const commonTicks = ["Chạy tải thực tế trước khi giao", "Gửi video đúng máy qua Zalo"];
+const commonTicks = ["Hàng mới 100%, nguyên đai nguyên kiện", "Chạy thử, gửi video đúng máy qua Zalo"];
 
+/**
+ * Trang quảng cáo cho hàng mới. Từ khoá máy cũ ("-cu") không đặt ở đây mà chuyển sang lioacu.com
+ * (xem `usedLandingUrl`), để quảng cáo máy cũ lỡ trỏ về web này vẫn tới đúng chỗ.
+ */
 export const landings: Landing[] = [
   {
-    keyword: "on-ap-lioa-3-pha-cu",
-    title: "Ổn áp LIOA 3 pha cũ 30–2000kVA cho nhà xưởng",
-    h1: "Ổn áp LIOA 3 pha cũ 30 – 2000kVA cho nhà xưởng",
+    keyword: "on-ap-lioa-3-pha",
+    title: "Ổn áp LIOA 3 pha chính hãng 30–2000kVA cho nhà xưởng",
+    h1: "Ổn áp LIOA 3 pha chính hãng 30 – 2000kVA cho nhà xưởng",
     highlight: "30 – 2000kVA",
-    intro: "Gửi danh sách máy móc, kỹ thuật viên tính công suất và báo giá kèm video chạy tải.",
+    intro: "Gửi danh sách máy móc, kỹ thuật viên tính công suất và báo giá máy mới kèm thời gian giao.",
     phase: 3,
     focusKva: null,
     usedOnly: false,
@@ -34,25 +38,25 @@ export const landings: Landing[] = [
     ticks: [...commonTicks, "Khảo sát tải trước khi báo giá", "Giao, lắp đặt và nghiệm thu tận xưởng"],
   },
   {
-    keyword: "on-ap-lioa-1-pha-cu",
-    title: "Ổn áp LIOA 1 pha cũ cho gia đình, cửa hàng",
-    h1: "Ổn áp LIOA 1 pha cũ, đã test tải",
-    highlight: "đã test tải",
+    keyword: "on-ap-lioa-1-pha",
+    title: "Ổn áp LIOA 1 pha chính hãng cho gia đình, cửa hàng",
+    h1: "Ổn áp LIOA 1 pha chính hãng, giá chiết khấu",
+    highlight: "giá chiết khấu",
     intro: "Nhắn số điều hoà, tủ lạnh, bình nóng lạnh đang dùng, chúng tôi chọn máy vừa đủ công suất.",
     phase: 1,
     focusKva: null,
     // Nhà dùng 1–3 điều hoà cần 5–10kVA; 15kVA cho nhà nhiều tầng
     showcaseKva: [5, 7.5, 10, 15],
-    usedOnly: true,
+    usedOnly: false,
     capacityOptions: ["3–5kVA", "7,5–10kVA", "15–20kVA", "Chưa rõ, cần tư vấn"],
     ticks: [...commonTicks, "Giao hàng toàn quốc", "Xem máy tại 3 cửa hàng Hà Nội"],
   },
   {
     keyword: "on-ap-lioa-10kva",
-    title: "Ổn áp LIOA 10kVA – mới tồn kho, siêu lướt, đã qua sử dụng",
+    title: "Ổn áp LIOA 10kVA chính hãng, hàng mới 100%",
     h1: "Ổn áp LIOA 10kVA cho nhà 2–3 điều hoà",
     highlight: "10kVA",
-    intro: "Có đủ máy mới tồn kho, siêu lướt và đã qua sử dụng để bạn chọn theo ngân sách.",
+    intro: "Đủ dòng SH, DRI, DRII 10kVA mới 100%, chọn theo điện áp nhà bạn.",
     phase: 1,
     focusKva: 10,
     usedOnly: false,
@@ -60,6 +64,11 @@ export const landings: Landing[] = [
     ticks: [...commonTicks, "DRI chịu điện yếu từ 90V", "Xem máy tại 3 cửa hàng Hà Nội"],
   },
 ];
+
+/** Từ khoá máy cũ (ví dụ "on-ap-lioa-1-pha-cu") thì trả về đường dẫn bên lioacu.com, còn lại null */
+export function usedLandingPath(keyword: string) {
+  return /-cu$/.test(keyword) ? `/lp/${keyword}` : null;
+}
 
 export function getLanding(keyword: string) {
   return landings.find((l) => l.keyword === keyword);

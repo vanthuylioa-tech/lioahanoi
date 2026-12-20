@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { CatalogView } from "@/components/catalog/catalog-view";
 import { CategoryHero } from "@/components/catalog/category-hero";
 import { PageBody } from "@/components/layout/page-hero";
@@ -9,6 +9,7 @@ import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
 import { SectionTitle } from "@/components/ui/section-title";
 import { getCategory } from "@/content/categories";
+import { usedSiteUrl } from "@/content/site";
 import { getCategoryListing } from "@/server/catalog";
 
 export const revalidate = 600;
@@ -36,6 +37,8 @@ export default async function CategoryPage({ params }: Props) {
   const category = getCategory((await params)["danh-muc"]);
   if (!category) notFound();
   const items = await getCategoryListing(category.slug);
+  // Web hàng mới thường không có máy thanh lý: chuyển khách sang trang thanh lý của lioacu.com
+  if (category.clearanceOnly && items.length === 0) redirect(usedSiteUrl("clearance-empty", `/${category.slug}`));
 
   return (
     <ShopShell mobileHeader={{ kind: "title", title: category.navName, backHref: "/" }}>

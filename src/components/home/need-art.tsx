@@ -1,9 +1,9 @@
 /** Hình vẽ cho ba thẻ "Chọn công suất theo nhu cầu" */
-const RED = "#c9332f";
-const DEEP = "#a62825";
-const PINK = "#ffc9c3";
+const RED = "#1b54a8";
+const DEEP = "#0f3268";
+const PINK = "#c4d8f5";
 const VOLT = "#ffc400";
-const COAL = "#211a1c";
+const COAL = "#0e1a2e";
 
 const frame = { viewBox: "0 0 320 150", className: "h-auto w-full", "aria-hidden": true } as const;
 const ground = <path d="M0 132h320" stroke={PINK} strokeWidth="3" />;

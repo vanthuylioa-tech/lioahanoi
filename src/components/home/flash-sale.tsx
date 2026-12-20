@@ -14,24 +14,41 @@ const tabs: { id: string; label: string; match: (i: ListingItem) => boolean }[] 
   { id: "sale", label: "Đang giảm giá", match: (i) => discountPercent(i.price, i.compareAtPrice) > 0 },
 ];
 
-export function FlashSale({ items, endsAt }: { items: ListingItem[]; endsAt: string | null }) {
+/**
+ * Khối sản phẩm có nút lọc 1 pha / 3 pha / đang giảm giá. Web hàng mới dùng cho "Máy mới có sẵn";
+ * tiêu đề và link "Xem tất cả" truyền vào, mặc định vẫn là giá thanh lý như lioacu.
+ */
+export function FlashSale({
+  items,
+  endsAt,
+  title = "Giá thanh lý hôm nay",
+  href = "/gia-thanh-ly",
+  groupLabel = "Lọc máy thanh lý",
+}: {
+  items: ListingItem[];
+  endsAt: string | null;
+  title?: string;
+  href?: string;
+  groupLabel?: string;
+}) {
   const [tab, setTab] = useState(tabs[0]);
   const visible = items.filter(tab.match).slice(0, 8);
+  if (items.length === 0) return null;
 
   return (
     <section data-reveal="block" className="overflow-hidden rounded-[20px] border border-line bg-white">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 panel-brand sheen px-4 py-3.5 text-white lg:px-6">
         <h2 className="flex items-center gap-2 text-lg font-extrabold lg:text-[22px]">
           <Icon name="bolt" filled size={22} className="hero-blink shrink-0 text-volt" />
-          Giá thanh lý hôm nay
+          {title}
         </h2>
         {endsAt && <Countdown endsAt={endsAt} />}
-        <Link href="/gia-thanh-ly" className="ml-auto text-sm font-semibold underline">
+        <Link href={href} className="ml-auto text-sm font-semibold underline">
           Xem tất cả
         </Link>
       </div>
       <div className="flex flex-col gap-4 p-3 md:p-4 lg:p-6">
-        <div role="group" aria-label="Lọc máy thanh lý" className="no-scrollbar flex gap-2 overflow-x-auto">
+        <div role="group" aria-label={groupLabel} className="no-scrollbar flex gap-2 overflow-x-auto">
           {tabs.map((t) => (
             <button key={t.id} type="button" className="chip" aria-pressed={tab.id === t.id} onClick={() => setTab(t)}>
               {t.label}

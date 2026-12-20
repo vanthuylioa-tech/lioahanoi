@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { categories } from "@/content/categories";
 import { supportLinks } from "@/content/navigation";
-import { site, storeAddress } from "@/content/site";
+import { site, storeAddress, usedSiteUrl } from "@/content/site";
 import { LogoMark } from "./logo";
 
 export function Footer() {
@@ -25,11 +25,14 @@ export function Footer() {
         </div>
         <nav aria-label="Sản phẩm" className="flex flex-col gap-2">
           <b className="text-white">Sản phẩm</b>
-          {categories.map((c) => (
+          {categories.filter((c) => !c.clearanceOnly).map((c) => (
             <Link key={c.slug} href={`/${c.slug}`} className={linkClass}>
               {c.name}
             </Link>
           ))}
+          <a href={usedSiteUrl("footer")} target="_blank" rel="noopener" className="font-semibold text-volt no-underline hover:underline">
+            Máy cũ, thanh lý: {new URL(site.usedSite.url).host} ↗
+          </a>
         </nav>
         <nav aria-label="Hỗ trợ" className="flex flex-col gap-2">
           <b className="text-white">Hỗ trợ</b>

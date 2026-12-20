@@ -19,7 +19,7 @@ import { JsonLd } from "@/components/ui/json-ld";
 import { SectionTitle } from "@/components/ui/section-title";
 import { getCategory } from "@/content/categories";
 import { onePhaseFaq, threePhaseFaq } from "@/content/faq";
-import { shippingText, site, warrantyText } from "@/content/site";
+import { shippingText, site, usedSiteUrl, warrantyText } from "@/content/site";
 import { formatInputRange, formatKva, formatVnd } from "@/lib/format";
 import { machineOf } from "@/lib/machine/look";
 import { hasRealVideo, stillOf, videosOf } from "@/lib/product-media";
@@ -57,13 +57,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const sections = [
   { id: "thong-so", label: "Thông số" },
-  { id: "kiem-dinh", label: "Kiểm định" },
+  { id: "kiem-dinh", label: "Tình trạng" },
   { id: "bao-hanh", label: "Bảo hành" },
   { id: "hoi-dap", label: "Hỏi đáp" },
 ];
 
 const promises: { icon: IconName; text: string }[] = [
-  { icon: "bolt", text: "Chạy tải thực tế trước khi giao" },
+  { icon: "award", text: "Mới 100%, nguyên đai nguyên kiện" },
   { icon: "shield", text: warrantyText },
   { icon: "truck", text: shippingText },
 ];
@@ -112,7 +112,27 @@ export default async function ProductPage({ params }: Props) {
                   ))}
                 </ul>
               </div>
-              <BuyBox />
+              <div className="flex min-w-0 flex-col gap-3">
+                <BuyBox />
+                {/* Mồi sang web máy cũ: cùng danh mục, cùng công suất nếu có */}
+                <a
+                  href={usedSiteUrl(
+                    "product",
+                    `/${product.categorySlug}${product.kva ? `?kva=${product.kva}` : ""}`,
+                  )}
+                  target="_blank"
+                  rel="noopener"
+                  className="group flex items-center gap-3 rounded-2xl border-[1.5px] border-dashed border-volt bg-volt-50 px-4 py-3 text-[15px] leading-6 no-underline"
+                >
+                  <Icon name="tag" size={22} className="shrink-0 text-volt-800" />
+                  <span className="flex-1 text-body">
+                    Muốn tiết kiệm hơn? Xem{" "}
+                    <b className="text-ink">máy cũ{product.kva ? ` ${formatKva(product.kva)}` : ""}</b> đã chạy tải tại{" "}
+                    {site.usedSite.name}
+                  </span>
+                  <span className="font-bold text-volt-800 transition-transform group-hover:translate-x-1">↗</span>
+                </a>
+              </div>
             </div>
             <div className="grid gap-4 lg:mt-4 lg:grid-cols-2 lg:gap-6">
               <Viewer3D product={product} machine={machineOf(product)} still={stillOf(product)} />
@@ -169,7 +189,7 @@ export default async function ProductPage({ params }: Props) {
             )}
 
             <section id="kiem-dinh" className="flex flex-col gap-4">
-              <SectionTitle eyebrow="Đã kiểm tra">Phiếu kiểm định</SectionTitle>
+              <SectionTitle eyebrow="Hàng mới chính hãng">Tình trạng máy</SectionTitle>
               <Inspection />
             </section>
 
@@ -186,7 +206,7 @@ export default async function ProductPage({ params }: Props) {
                   ["truck", shippingText, "Kỹ thuật viên đấu nối, đo điện áp ra trước khi bàn giao."],
                 ] satisfies [IconName, string, string][]).map(([icon, title, text]) => (
                   <div key={title} className="flex flex-col gap-1.5 rounded-[20px] border border-line bg-white p-5 transition duration-300 hover:-translate-y-1 hover:shadow-card lg:p-6">
-                    <span className="mb-2 flex size-12 items-center justify-center rounded-2xl bg-linear-to-br from-[#d9534c] to-action-700 text-white">
+                    <span className="mb-2 flex size-12 items-center justify-center rounded-2xl bg-linear-to-br from-[#3a78d4] to-action-700 text-white">
                       <Icon name={icon} size={24} />
                     </span>
                     <b className="text-[17px] leading-6">{title}</b>

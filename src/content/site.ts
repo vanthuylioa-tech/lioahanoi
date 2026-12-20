@@ -36,6 +36,9 @@ export const site = {
   hotline2: { display: "0943 330 240", tel: "+84943330240" },
   zaloUrl: "https://zalo.me/0988230699",
 
+  /** Web máy cũ cùng cửa hàng: link mồi cho khách muốn mua rẻ hơn */
+  usedSite: { name: "LIOA Cũ", url: "https://lioacu.com" },
+
   taxCode: null as string | null,
   facebookUrl: null as string | null,
 
@@ -102,3 +105,15 @@ export const warrantyText = site.warrantyMonths
 export const shippingText = site.innerCityShipping
   ? `Giao & lắp đặt nội thành Hà Nội: ${site.innerCityShipping}`
   : "Giao hàng toàn quốc, báo phí trước khi giao";
+
+/**
+ * Link sang web máy cũ (lioacu.com), có gắn UTM để bên đó đo được khách từ web này sang.
+ * `path` là đường dẫn bên lioacu, ví dụ "/tim-kiem?q=10kVA".
+ */
+export function usedSiteUrl(placement: string, path = "/") {
+  const url = new URL(path, site.usedSite.url);
+  url.searchParams.set("utm_source", "lioachinhhang");
+  url.searchParams.set("utm_medium", "referral");
+  url.searchParams.set("utm_campaign", placement);
+  return url.toString();
+}

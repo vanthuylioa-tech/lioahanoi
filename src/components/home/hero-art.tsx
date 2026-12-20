@@ -1,10 +1,10 @@
 /**
  * Hình vẽ cho banner đầu trang chủ (SVG, không dùng ảnh chụp). Màu theo bảng màu của web:
- * đen ấm #211a1c, vàng điện #ffc400, đỏ LIOA #c9332f, trắng. Chuyển động nhẹ, tắt khi người dùng
+ * đen xanh #0e1a2e, vàng điện #ffc400, đỏ LIOA #c9332f, trắng. Chuyển động nhẹ, tắt khi người dùng
  * bật "giảm chuyển động" (xem .hero-* trong globals.css).
  */
 
-const COAL = "#211a1c";
+const COAL = "#0e1a2e";
 const VOLT = "#ffc400";
 const RED = "#c9332f";
 const GREEN = "#12b76a";
@@ -32,7 +32,7 @@ export function StabilizerArt() {
       <defs>
         <linearGradient id="hero-body" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#efe6e3" />
+          <stop offset="100%" stopColor="#e6edf6" />
         </linearGradient>
       </defs>
 
@@ -47,7 +47,7 @@ export function StabilizerArt() {
         strokeLinecap="round"
         strokeDasharray="10 8"
       />
-      <text x="8" y="268" fill="#ffd9d4" fontSize="15" fontWeight="700">
+      <text x="8" y="268" fill="#cfe0fb" fontSize="15" fontWeight="700">
         150–250V
       </text>
 
@@ -71,10 +71,10 @@ export function StabilizerArt() {
       {/* thân máy */}
       <g className="hero-float">
       <rect x="112" y="58" width="216" height="262" rx="22" fill="url(#hero-body)" />
-      <rect x="112" y="58" width="216" height="34" rx="22" fill="#e2d6d3" />
-      <rect x="112" y="76" width="216" height="16" fill="#e2d6d3" />
+      <rect x="112" y="58" width="216" height="34" rx="22" fill="#d6e0ec" />
+      <rect x="112" y="76" width="216" height="16" fill="#d6e0ec" />
       {[0, 1, 2, 3, 4, 5].map((i) => (
-        <rect key={i} x={150 + i * 24} y="70" width="14" height="5" rx="2.5" fill="#c9b9b5" />
+        <rect key={i} x={150 + i * 24} y="70" width="14" height="5" rx="2.5" fill="#b5c3d6" />
       ))}
 
       {/* đồng hồ kim */}
@@ -123,7 +123,7 @@ export function ClearanceArt({ discount }: { discount: number }) {
       <g transform="rotate(-12 220 180)">
         <path d="M110 110 h170 l70 70 l-70 70 h-170 a18 18 0 0 1 -18 -18 v-104 a18 18 0 0 1 18 -18 z" fill="#fff" />
         <circle cx="300" cy="180" r="13" fill="#211a1c" />
-        <path d="M300 167 q60 -70 110 -40" fill="none" stroke="#e2d6d3" strokeWidth="4" strokeLinecap="round" />
+        <path d="M300 167 q60 -70 110 -40" fill="none" stroke="#d6e0ec" strokeWidth="4" strokeLinecap="round" />
         <text x="190" y="146" textAnchor="middle" fill={COAL} fontSize="20" fontWeight="800" letterSpacing="2">
           {discount >= 5 ? "GIẢM ĐẾN" : "GIÁ"}
         </text>
@@ -156,7 +156,7 @@ export function TradeInArt() {
     <g transform={`translate(${x} 110)`} opacity={opacity}>
       <ellipse cx="60" cy="168" rx="62" ry="8" fill="#000" opacity="0.25" />
       <rect width="120" height="156" rx="16" fill={fill} />
-      <rect width="120" height="22" rx="11" fill="#e2d6d3" />
+      <rect width="120" height="22" rx="11" fill="#d6e0ec" />
       <circle cx="60" cy="72" r="30" fill="#fff" stroke={COAL} strokeWidth="4" />
       <line
         x1="60"
@@ -169,7 +169,7 @@ export function TradeInArt() {
       />
       <circle cx="60" cy="76" r="5" fill={COAL} />
       <rect x="26" y="116" width="68" height="22" rx="6" fill={COAL} />
-      <text x="60" y="132" textAnchor="middle" fill={dial === "ok" ? VOLT : "#c9b9b5"} fontSize="13" fontWeight="800">
+      <text x="60" y="132" textAnchor="middle" fill={dial === "ok" ? VOLT : "#b5c3d6"} fontSize="13" fontWeight="800">
         {dial === "ok" ? "220V" : "---"}
       </text>
     </g>
@@ -177,7 +177,7 @@ export function TradeInArt() {
   return (
     <svg viewBox="0 0 440 360" className="h-auto w-full" aria-hidden="true">
       <Glow id="hero-glow-3" />
-      {unit(24, "#c9b9b5", "old", 0.9)}
+      {unit(24, "#b5c3d6", "old", 0.9)}
       {unit(296, "#ffffff", "ok")}
       <g className="hero-spin" style={{ transformOrigin: "220px 170px" }}>
         <path d="M184 150 a40 40 0 0 1 70 -12" fill="none" stroke={VOLT} strokeWidth="7" strokeLinecap="round" />
@@ -201,7 +201,7 @@ export function CabinetArt() {
       <ellipse cx="220" cy="342" rx="124" ry="11" fill="#000" opacity="0.25" />
       <g className="hero-float">
         <rect x="112" y="22" width="216" height="312" rx="16" fill="#fff" />
-        <path d="M112 38a16 16 0 0 1 16-16h184a16 16 0 0 1 16 16v14H112z" fill="#e2d6d3" />
+        <path d="M112 38a16 16 0 0 1 16-16h184a16 16 0 0 1 16 16v14H112z" fill="#d6e0ec" />
         {[156, 220, 284].map((x, i) => (
           <g key={x} transform={`translate(${x} 98)`}>
             <circle r="27" fill="#fff" stroke={COAL} strokeWidth="4" />
@@ -228,7 +228,7 @@ export function CabinetArt() {
           />
         ))}
         {[0, 1, 2, 3, 4].map((i) => (
-          <rect key={i} x="150" y={240 + i * 15} width="140" height="6" rx="3" fill="#e2d6d3" />
+          <rect key={i} x="150" y={240 + i * 15} width="140" height="6" rx="3" fill="#d6e0ec" />
         ))}
       </g>
       {[110, 140, 170].map((y) => (

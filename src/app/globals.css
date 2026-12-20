@@ -1,23 +1,31 @@
 @import "tailwindcss";
 
-/* Màu chính là đỏ LIOA (action), vàng điện (volt) để nhấn, xanh chữ trong logo (link) làm màu phụ */
+/*
+ * Web hàng mới dùng tông XANH LIOA (màu chữ "For now & Forever!" trong logo) và xám lạnh, để khác hẳn
+ * lioacu.com (máy cũ, tông đỏ ấm). Tên token giữ như lioacu cho dễ chép code qua lại:
+ * `action` ở đây là xanh thương hiệu; đỏ LIOA chỉ còn ở `hot` (giá, nút gọi/mua) và logo.
+ */
 @theme {
   --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
 
-  --color-coal: #211a1c;
-  --color-coal-700: #352b2e;
-  --color-coal-300: #b3a6a9;
-  --color-coal-100: #ddd4d6;
+  --color-coal: #0e1a2e;
+  --color-coal-700: #18294a;
+  --color-coal-300: #a3b0c4;
+  --color-coal-100: #d5dde9;
 
   --color-volt: #ffc400;
   --color-volt-50: #fff6d6;
   --color-volt-800: #7a5300;
 
-  --color-action: #c9332f;
-  --color-action-700: #a62825;
-  --color-action-800: #7f1f1d;
-  --color-action-100: #fbe4e2;
-  --color-action-50: #fdf5f4;
+  --color-action: #1b54a8;
+  --color-action-700: #154489;
+  --color-action-800: #0f3268;
+  --color-action-100: #dbe7f8;
+  --color-action-50: #f0f5fd;
+
+  --color-hot: #d42f2a;
+  --color-hot-700: #a92420;
+  --color-hot-50: #fdf1f0;
 
   --color-zalo: #0068ff;
 
@@ -26,22 +34,22 @@
   --color-success-200: #a6ddbf;
   --color-success-50: #e7f6ee;
 
-  --color-link: #17479e;
-  --color-link-800: #0f3376;
+  --color-link: #1b54a8;
+  --color-link-800: #0f3268;
   --color-link-50: #e8f1ff;
 
-  --color-ink: #231a1c;
-  --color-body: #57504f;
-  --color-muted: #736a69;
-  --color-line: #ece5e3;
-  --color-line-strong: #d9cfcc;
-  --color-mist: #f8f5f4;
-  --color-mist-200: #f2edeb;
+  --color-ink: #13213a;
+  --color-body: #4b5770;
+  --color-muted: #69748a;
+  --color-line: #e3e9f1;
+  --color-line-strong: #cdd6e3;
+  --color-mist: #f4f7fb;
+  --color-mist-200: #e9eff7;
   --color-star: #e8a400;
 
-  --shadow-bar: 0 -8px 24px rgb(64 18 14 / 0.1);
-  --shadow-card: 0 12px 32px rgb(64 18 14 / 0.1);
-  --shadow-float: 0 16px 40px rgb(64 18 14 / 0.14);
+  --shadow-bar: 0 -8px 24px rgb(14 38 80 / 0.1);
+  --shadow-card: 0 12px 32px rgb(14 38 80 / 0.1);
+  --shadow-float: 0 16px 40px rgb(14 38 80 / 0.14);
 }
 
 @layer base {
@@ -125,10 +133,10 @@
   }
   .btn-primary {
     @apply text-white;
-    background: linear-gradient(180deg, #cf3a36, #b92d2a);
+    background: linear-gradient(180deg, #dc3832, #bd2a25);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.28),
-      0 4px 12px rgb(150 40 36 / 0.2);
+      0 4px 12px rgb(170 36 32 / 0.22);
   }
   .btn-zalo {
     @apply text-white;
@@ -146,7 +154,7 @@
   }
   .btn-white {
     @apply bg-white text-action-700;
-    box-shadow: 0 4px 14px rgb(80 8 4 / 0.22);
+    box-shadow: 0 4px 14px rgb(8 30 70 / 0.22);
   }
   .btn-outline {
     @apply border-[1.5px] border-action bg-white text-action-700;
@@ -168,8 +176,8 @@
   }
   .panel-brand {
     background:
-      radial-gradient(90% 120% at 88% 0%, rgb(255 170 140 / 0.16), transparent 60%),
-      linear-gradient(135deg, #a5332f, #6b2322);
+      radial-gradient(90% 120% at 88% 0%, rgb(120 180 255 / 0.18), transparent 60%),
+      linear-gradient(135deg, #1d58ad, #0f2d5e);
   }
 
   /* Vệt sáng lướt qua nút hoặc dải màu */

@@ -5,30 +5,33 @@ export interface Faq {
   answer: string;
 }
 
-const warranty = site.warrantyMonths
-  ? `Máy được bảo hành ${site.warrantyMonths} tháng tại cửa hàng.`
-  : "Thời hạn bảo hành ghi rõ trên phiếu giao của từng máy và được báo trước khi bạn đặt.";
 const shipping = site.innerCityShipping
   ? `Có, giao toàn quốc. Nội thành Hà Nội: ${site.innerCityShipping}. Các tỉnh khác báo phí trước khi giao.`
   : "Có, giao hàng toàn quốc. Phí giao tuỳ địa chỉ và cân nặng máy; nhân viên báo phí trước khi giao.";
 
+const usedHost = new URL(site.usedSite.url).host;
+
 export const homeFaq: Faq[] = [
   {
-    question: "Ổn áp LIOA cũ có bền không?",
+    question: "Máy bán ở đây có phải hàng mới chính hãng không?",
     answer:
-      "Độ bền phụ thuộc chủ yếu vào cuộn dây và chổi than. Máy bán ra được kiểm tra cuộn dây, vệ sinh, thay chổi than nếu mòn và chạy tải thực tế. Bạn có thể xin video chạy tải của đúng máy mình mua.",
+      "Có. Máy bán trên web này là hàng mới 100%, nguyên đai nguyên kiện, còn nguyên tem nhãn và số seri của hãng. Bạn có thể xem máy tại cửa hàng hoặc nhắn Zalo xin ảnh tem, số seri trước khi đặt.",
   },
-  { question: "Máy cũ có được bảo hành không?", answer: warranty },
+  {
+    question: "Máy mới được bảo hành thế nào?",
+    answer: site.warrantyMonths
+      ? `Máy được bảo hành ${site.warrantyMonths} tháng tại cửa hàng.`
+      : "Thời hạn bảo hành ghi trên phiếu bảo hành đi kèm từng máy và được báo trước khi bạn đặt.",
+  },
   { question: "Có giao hàng đi tỉnh không?", answer: shipping },
   {
-    question: "Có thu mua hoặc đổi máy cũ không?",
-    answer:
-      "Có. Gửi ảnh máy và ảnh tem thông số qua Zalo để được báo giá. Giá thu có thể trừ thẳng vào máy mới bạn chọn.",
+    question: "Có bán máy cũ, máy thanh lý giá rẻ không?",
+    answer: `Có. Máy tồn kho, siêu lướt và đã qua sử dụng được bán riêng trên web ${site.usedSite.name} (${usedHost}), cùng hệ thống cửa hàng. Máy cũ đều được kiểm tra, chạy tải trước khi giao.`,
   },
   {
-    question: "Có nhận sửa ổn áp không?",
+    question: "Có thu máy cũ để đổi sang máy mới không?",
     answer:
-      "Có. Nhận sửa ổn áp LIOA, Standa 1 pha và 3 pha. Gửi ảnh tem máy và video lỗi qua Zalo để được báo giá trước khi sửa.",
+      "Có. Gửi ảnh máy và ảnh tem thông số qua Zalo để được báo giá thu. Giá thu trừ thẳng vào máy mới bạn chọn.",
   },
 ];
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
-import { site } from "@/content/site";
+import { site, usedSiteUrl } from "@/content/site";
 import { CartButton } from "./cart-button";
 import { Logo } from "./logo";
 import { MainNav } from "./main-nav";
@@ -25,7 +25,12 @@ export function Header({ mobile }: { mobile: MobileHeader }) {
           <span className="hidden lg:inline">
             3 cửa hàng tại Hà Nội: Hà Đông · Giải Phóng · KĐT Thanh Hà — mở cửa tất cả các ngày
           </span>
-          <span className="lg:hidden">Giao &amp; lắp đặt tận nơi</span>
+          <span className="flex items-center gap-4">
+            <span className="hidden font-semibold text-volt xl:inline">Hàng mới 100% · nguyên đai nguyên kiện</span>
+            <a href={usedSiteUrl("top-bar")} target="_blank" rel="noopener" className="text-white/90 underline-offset-2 hover:underline">
+              Tìm máy cũ giá rẻ hơn? <b className="text-white">Xem {site.usedSite.name} →</b>
+            </a>
+          </span>
         </div>
       </div>
 

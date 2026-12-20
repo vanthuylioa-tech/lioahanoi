@@ -28,9 +28,9 @@ export function Inspection() {
         </dl>
       ) : (
         <p className="text-[15px] leading-6 text-body">
-          Phiếu kiểm định của máy này chưa đưa lên web.{" "}
+          Máy mới nguyên thùng, còn nguyên tem nhãn và số seri của hãng.{" "}
           <ZaloLink placement="product_inspection" className="font-bold text-link underline">
-            Nhắn Zalo để nhận ảnh và video chạy tải
+            Nhắn Zalo để nhận ảnh tem, số seri và video chạy thử
           </ZaloLink>
         </p>
       )}

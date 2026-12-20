@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { HoldButton } from "@/components/forms/hold-button";
 import { LeadForm } from "@/components/forms/lead-form";
 import { ContactBar } from "@/components/layout/contact-bar";
@@ -11,9 +11,9 @@ import { Price } from "@/components/product/price";
 import { ProductPhoto } from "@/components/product/product-photo";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
-import { getLanding, pickLandingItems } from "@/content/landings";
+import { getLanding, pickLandingItems, usedLandingPath } from "@/content/landings";
 import { SectionTitle } from "@/components/ui/section-title";
-import { site, warrantyText } from "@/content/site";
+import { site, usedSiteUrl, warrantyText } from "@/content/site";
 import { conditions } from "@/lib/conditions";
 import { formatVnd } from "@/lib/format";
 import { getListing } from "@/server/catalog";
@@ -36,12 +36,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: landing.title, description: landing.intro, robots: { index: false, follow: true } };
 }
 
+/** Cột: máy mới tại web này · máy cũ bên lioacu.com · hàng trôi nổi */
 const compare = [
-  ["Giá", "Thấp hơn máy mới", "Cao nhất", "Thấp, khó so sánh"],
-  ["Kiểm tra tải", "Có video đúng máy", "Theo nhà sản xuất", "Thường không có"],
-  ["Bảo hành", warrantyText, "Theo hãng", "Không rõ ràng"],
-  ["Xem hàng", "Tại 3 cửa hàng", "Tại đại lý", "Khó kiểm chứng"],
-  ["Lắp đặt", "Giao, lắp và nghiệm thu", "Tuỳ đại lý", "Thường tự lắp"],
+  ["Tình trạng", "Mới 100%, nguyên đai nguyên kiện", "Đã qua sử dụng, đã kiểm tra", "Khó kiểm chứng"],
+  ["Giá", "Giá chiết khấu, báo trước khi đặt", "Rẻ hơn, tuỳ tình trạng máy", "Thấp, khó so sánh"],
+  ["Kiểm tra tải", "Chạy thử, có video đúng máy", "Chạy tải, có video đúng máy", "Thường không có"],
+  ["Bảo hành", warrantyText, "Theo từng máy", "Không rõ ràng"],
+  ["Lắp đặt", "Giao, lắp và nghiệm thu", "Giao, lắp và nghiệm thu", "Thường tự lắp"],
 ];
 
 const steps = [
@@ -52,7 +53,10 @@ const steps = [
 ];
 
 export default async function LandingPage({ params }: Props) {
-  const landing = getLanding((await params).keyword);
+  const keyword = (await params).keyword;
+  const usedPath = usedLandingPath(keyword);
+  if (usedPath) redirect(usedSiteUrl("lp-redirect", usedPath));
+  const landing = getLanding(keyword);
   if (!landing) notFound();
   const items = pickLandingItems(landing, await getListing());
   const [before, after] = landing.h1.split(landing.highlight);
@@ -160,16 +164,20 @@ export default async function LandingPage({ params }: Props) {
                   <tr className="border-b border-line">
                     <td className="p-4" />
                     <th scope="col" className="bg-action p-4 text-white">Máy tại {site.name}</th>
-                    <th scope="col" className="p-4">Mua mới</th>
+                    <th scope="col" className="p-4">
+                      <a href={usedSiteUrl("lp-compare")} target="_blank" rel="noopener" className="underline">
+                        Máy cũ · {site.usedSite.name} ↗
+                      </a>
+                    </th>
                     <th scope="col" className="p-4">Máy trôi nổi</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {compare.map(([label, ours, fresh, other]) => (
+                  {compare.map(([label, ours, used, other]) => (
                     <tr key={label} className="border-b border-line last:border-0">
                       <th scope="row" className="p-4 font-semibold">{label}</th>
                       <td className="bg-action-50 p-4 font-semibold">{ours}</td>
-                      <td className="p-4 text-body">{fresh}</td>
+                      <td className="p-4 text-body">{used}</td>
                       <td className="p-4 text-body">{other}</td>
                     </tr>
                   ))}
