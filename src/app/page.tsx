@@ -17,8 +17,8 @@ import { StoreCards } from "@/components/ui/store-cards";
 import { homeFaq } from "@/content/faq";
 import { site, usedSiteUrl } from "@/content/site";
 import { formatShortVnd } from "@/lib/format";
+import { spreadCapacities } from "@/lib/popularity";
 import { homeSchema } from "@/lib/structured-data";
-import type { ListingItem } from "@/lib/types";
 import { getListing } from "@/server/catalog";
 import { db } from "@/server/repositories";
 
@@ -79,9 +79,8 @@ const promises: { icon: IconName; title: string; text: string }[] = [
 export default async function HomePage() {
   const [listing, banners] = await Promise.all([getListing(), db.banners.listLive().catch(() => [])]);
   const available = listing.filter((i) => i.stock !== 0);
-  const discountOf = (i: ListingItem) => (i.compareAtPrice ? Math.round((1 - i.price / i.compareAtPrice) * 100) : 0);
-  /** Khối "Máy mới có sẵn": máy có ảnh lên trước, rồi máy đang giảm nhiều */
-  const showcase = [...available].sort((a, b) => Number(!!b.image) - Number(!!a.image) || discountOf(b) - discountOf(a));
+  /** Khối "Máy mới có sẵn": công suất hay tìm lên trước, mỗi mức một máy */
+  const showcase = spreadCapacities(available);
   const reviews = site.googleReviews;
   /** "79 máy · từ 1,9tr" dưới tên danh mục */
   const summary = (href: string) => {

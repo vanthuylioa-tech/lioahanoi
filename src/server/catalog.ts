@@ -1,11 +1,13 @@
 import "server-only";
 import { getCategory } from "@/content/categories";
 import { toListing } from "@/lib/listing";
+import { sortByDemand } from "@/lib/popularity";
 import type { Product } from "@/lib/types";
 import { db } from "./repositories";
 
+/** Máy khách hay tìm lên đầu: trang chủ, danh mục, tìm kiếm đều theo thứ tự này */
 export async function getListing() {
-  return (await db.catalog.listProducts()).flatMap(toListing);
+  return sortByDemand((await db.catalog.listProducts()).flatMap(toListing));
 }
 
 export async function getCategoryListing(categorySlug: string) {
