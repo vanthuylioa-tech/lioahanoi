@@ -7,12 +7,23 @@ export function ProductPhoto({
   sizes,
   priority = false,
   showLabel = true,
+  whole = false,
 }: {
   image: ProductImage | null;
   sizes: string;
   priority?: boolean;
   showLabel?: boolean;
+  /** Hiện trọn máy, không cắt: ảnh dọc không bị phóng to nên không mờ; chỗ trống hai bên lót chính ảnh đó làm nhoè */
+  whole?: boolean;
 }) {
+  if (image && whole) {
+    return (
+      <>
+        <Image src={image.src} alt="" aria-hidden fill sizes="64px" className="scale-110 object-cover opacity-50 blur-2xl" />
+        <Image src={image.src} alt={image.alt} fill sizes={sizes} priority={priority} className="object-contain" />
+      </>
+    );
+  }
   if (image) {
     return <Image src={image.src} alt={image.alt} fill sizes={sizes} priority={priority} className="object-cover" />;
   }

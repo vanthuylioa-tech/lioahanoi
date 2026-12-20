@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import mysql, { type Pool, type PoolConnection, type ResultSetHeader, type RowDataPacket } from "mysql2/promise";
 import { oldProducts } from "@/content/redirects";
+import { dimensionsFromBody } from "@/lib/dimensions";
 import type {
   Banner,
   ConditionId,
@@ -188,7 +189,8 @@ async function loadProducts(where: string, params: unknown[]) {
       inputMax: r.input_max,
       output: r.output_voltage,
       winding: r.winding,
-      dimensions: r.dimensions,
+      // Ô trống thì lấy số đo ghi trong bài, để bảng thông số và mô hình 3D đều có kích thước
+      dimensions: r.dimensions || dimensionsFromBody(parseJson(r.body)),
       weightKg: num(r.weight_kg),
       highlights: parseJson(r.highlights),
       suitableFor: parseJson(r.suitable_for),

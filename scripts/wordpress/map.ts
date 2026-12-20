@@ -6,6 +6,7 @@
  * được đoán từ tên sản phẩm, danh mục và danh sách "Thông tin sản phẩm" trong mô tả.
  */
 import { HTMLElement, parse } from "node-html-parser";
+import { dimensionsFromBody } from "../../src/lib/dimensions";
 import type { ConditionId, ContentBlock, ProductImage } from "../../src/lib/types";
 
 export interface WpImage {
@@ -283,7 +284,7 @@ export function toProduct(wp: WpProduct, images: ProductImage[]) {
     inputMax: input ? Number(input[2]) : null,
     output: cut(spec(specs, "điện áp đầu ra", "điện áp ra") ?? "", 255) || null,
     winding: copper ? "Dây đồng" : null,
-    dimensions: cut(spec(specs, "kích thước")?.replace(/[.,;]+$/, "") ?? "", 120) || null,
+    dimensions: cut(spec(specs, "kích thước")?.replace(/[.,;]+$/, "") ?? "", 120) || dimensionsFromBody(blocks),
     weightKg: weight ? Number(weight[1].replace(",", ".")) || null : null,
     highlights: [input && `${input[1]}–${input[2]}V`, copper && "Dây đồng"].filter((x): x is string => !!x),
     suitableFor: [],

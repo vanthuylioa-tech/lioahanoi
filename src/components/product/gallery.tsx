@@ -33,7 +33,7 @@ export function Gallery() {
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <div className="relative aspect-square overflow-hidden bg-mist-200 max-md:-mx-4 md:rounded-[20px] md:border md:border-line lg:aspect-[5/4]">
-        <ProductPhoto image={current} sizes="(min-width: 1024px) 620px, 100vw" priority />
+        <ProductPhoto image={current} sizes="(min-width: 1024px) 620px, 100vw" priority whole />
         <div className="absolute inset-x-3 top-3 flex justify-between md:hidden">
           <button type="button" aria-label="Quay lại" onClick={() => router.back()} className={overlayButton}>
             <Icon name="back" />

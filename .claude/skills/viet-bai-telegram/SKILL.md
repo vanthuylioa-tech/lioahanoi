@@ -32,6 +32,18 @@ Không có tin nào thì báo người dùng rồi dừng.
 Tải ảnh vào thư mục tạm của phiên (scratchpad), mỗi tin một thư mục, rồi mở bằng Read để nhìn:
 model trên tem, đồng hồ, dải điện vào, tình trạng vỏ, lõi dây. Chỉ ghi điều thấy rõ trong ảnh hoặc có trong ghi chú.
 
+**Ảnh đại diện (ảnh đầu tiên) bị mờ thì phải sửa, không đăng nguyên.** Mở ảnh đúng cỡ gốc mà nhìn chữ model, logo:
+- Tin có ảnh khác rõ hơn, thấy trọn mặt máy: đưa ảnh đó lên đầu.
+- Không có ảnh khác mà ảnh chỉ mờ nhẹ hoặc nhỏ: phóng tối đa 2 lần và tăng nét bằng `sharp` (có sẵn trong repo), đặt cạnh ảnh
+  cũ mà so, tải lên bằng `PUT /api/content/media?name=<tên>.webp` rồi dùng đường dẫn mới. Không dùng AI vẽ lại: chữ trên tem,
+  model, số seri phải y như ảnh thật.
+- Ảnh rung, mất nét hẳn, không đọc được model: nhờ kỹ thuật viên chụp lại, ghi vào báo cáo ở bước 8.
+- **Ảnh lệch cũng sửa**, cả ảnh đại diện lẫn ảnh phụ. Ảnh nghiêng: xoay cho logo và mép máy thẳng (thường 1–5°), cắt phần góc
+  trống, không cắt vào máy. Máy nằm lệch hay quá nhỏ trong khung: cắt lại cho máy ở giữa. Mép máy thu hẹp về một đầu là do
+  chụp từ trên xuống hoặc chụp chéo, không phải nghiêng: đừng xoay. Nghiêng quá 5° hoặc xoay là mất một phần máy: nhờ chụp lại.
+- Máy đã đăng cũng sửa như vậy: PATCH `/api/content/products/<slug>` với `{"variantImages": {"<sku>": [<đủ mọi ảnh của máy>]}}`
+  (danh sách gửi lên thay cả danh sách cũ, thiếu ảnh nào là mất ảnh đó).
+
 ## 3. Thiếu thông tin thì hỏi, không đoán
 
 Bắt buộc phải có: **giá**, **tình trạng** (moi | sieu-luot | loai-a | loai-b), **model/công suất**.
@@ -58,6 +70,14 @@ Các trường (POST `/api/content/products`):
 - `model`, `brand` (LIOA | Standa | Ruler…), `series` (SH, DRI, DRII, NL, SH3, DR3…).
 - `categorySlug`: on-ap-lioa-1-pha | on-ap-3-pha-kho | on-ap-3-pha-ngam-dau | bien-ap-ha-ap-3-pha | o-cam-day-cap.
 - `phase` 1|3, `kva`, `inputMin`/`inputMax` (V), `output`, `winding` ("Dây đồng"), `dimensions`, `weightKg`: chỉ khi biết, còn lại bỏ.
+  Đã viết số nào trong `body` thì phải điền cả vào trường của nó: bảng thông số và mô hình 3D chỉ chắc chắn đọc trường.
+- `dimensions` (**kích thước, máy nào cũng phải tìm**): xem ghi chú, tem, ảnh chụp thước dây. Không thấy thì hỏi kỹ thuật viên
+  trong câu hỏi gom ở bước 3; chưa có trả lời vẫn viết bài, để trống trường này và báo ở bước 8. Không đoán, không chép
+  từ máy khác model.
+  - Ghi "Dài x Rộng x Cao mm", ví dụ `"700 x 480 x 660 mm"`. Web lấy cạnh ngắn làm mặt trước (riêng `shape` "wide" lấy cạnh dài).
+    Số đo ghi theo rộng trước thì thêm thứ tự: `"480 x 700 x 660 mm (RxDxC)"`.
+  - Máy ghép nhiều tủ: `"2100 x 860 x 1200 mm x 3 máy"` là số đo của một tủ.
+  - So với ảnh: máy trong ảnh cao mà số đo lại dẹt thì số sai, hỏi lại chứ không đăng.
 - `highlights`: 2–4 nhãn ngắn ("90–250V", "Dây đồng").
 - `description`: 1–2 câu tóm tắt (50+ ký tự) cho Google.
 - `body`: mảng khối `{type:"paragraph",text}`, `{type:"heading",text}`, `{type:"list",items}`.
@@ -93,6 +113,7 @@ Chưa có hồ sơ thì web vẽ máy chung chung theo số pha và công suất
    đừng đặt tên mới vì bộ vẽ không biết.
    Kích thước: bài có `dimensions` thì web tự dùng. Không có thì ghi `ratio` [rộng, sâu, cao] ước theo ảnh
    (chỉ là tỉ lệ, không hiện số đo). Không bao giờ ghi `size` khi không có số đo thật.
+   Máy ghép nhiều tủ: ghi `ratio` của cả bộ và `"skip": "all"` để 3D không lấy số đo một tủ làm số đo cả bộ.
 3. Lưu hồ sơ vào MySQL (ghi ra file JSON trong scratchpad rồi gửi):
 
    ```bash
@@ -107,7 +128,8 @@ Chưa có hồ sơ thì web vẽ máy chung chung theo số pha và công suất
    npm run media -- --api --preview <slug>     # in ra đường dẫn ảnh 3D trong thư mục tạm
    ```
 
-   Màu, đồng hồ, át, tay cầm, bánh xe đã giống chưa. Chưa giống thì sửa hồ sơ, PATCH lại, dựng thử lại.
+   Bài có `dimensions` thì ảnh 3D phải hiện đủ Rộng, Sâu, Cao và khớp số trong bài; không hiện là trường ghi sai cách
+   (trừ máy ghép nhiều tủ). Màu, đồng hồ, át, tay cầm, bánh xe đã giống chưa. Chưa giống thì sửa hồ sơ, PATCH lại, dựng thử lại.
    Tối đa 3 vòng; chỗ nào bộ vẽ không có kiểu giống thì chọn kiểu gần nhất và ghi `note`.
 
 ## 6. Dựng 3D và video giới thiệu, đưa lên web
@@ -135,4 +157,4 @@ Không commit, không đẩy git.
 
 Mỗi máy một dòng: tên máy, giá, có mấy video (thợ quay + giới thiệu), link `adminUrl` để duyệt. Nhắc: sản phẩm
 đang ẩn, vào trang quản trị → Sản phẩm, xem lại bài, 3D, video rồi bấm hiện. Tin nào còn
-thiếu thông tin thì liệt kê để người dùng hỏi kỹ thuật viên.
+thiếu thông tin (kể cả kích thước) hoặc cần chụp lại ảnh đại diện thì liệt kê để người dùng hỏi kỹ thuật viên.

@@ -1,3 +1,4 @@
+import { isPerUnitSize } from "@/lib/dimensions";
 import type { Product } from "@/lib/types";
 import type { Look, Machine, Size } from "./types";
 
@@ -6,7 +7,7 @@ import type { Look, Machine, Size } from "./types";
  * Mặc định là dài x rộng x cao, cạnh ngắn quay ra trước; máy nằm thì cạnh dài quay ra trước.
  */
 export function parseSize(text: string | null, look: Pick<Look, "shape" | "order">): Size | null {
-  if (!text) return null;
+  if (!text || isPerUnitSize(text)) return null;
   const n = text.match(/\d+(?:[.,]\d+)?/g)?.slice(0, 3).map((x) => Number(x.replace(",", ".")));
   if (n?.length !== 3 || n.some((x) => !(x > 0))) return null;
   const unit = /\bcm\b|\dcm/i.test(text) ? 10 : 1;
