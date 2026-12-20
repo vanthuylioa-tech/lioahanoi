@@ -19,7 +19,7 @@ import { JsonLd } from "@/components/ui/json-ld";
 import { SectionTitle } from "@/components/ui/section-title";
 import { getCategory } from "@/content/categories";
 import { onePhaseFaq, threePhaseFaq } from "@/content/faq";
-import { shippingText, site, usedSiteUrl, warrantyText } from "@/content/site";
+import { shippingText, site, warrantyText } from "@/content/site";
 import { formatInputRange, formatKva, formatVnd } from "@/lib/format";
 import { machineOf } from "@/lib/machine/look";
 import { hasRealVideo, stillOf, videosOf } from "@/lib/product-media";
@@ -114,24 +114,6 @@ export default async function ProductPage({ params }: Props) {
               </div>
               <div className="flex min-w-0 flex-col gap-3">
                 <BuyBox />
-                {/* Mồi sang web máy cũ: cùng danh mục, cùng công suất nếu có */}
-                <a
-                  href={usedSiteUrl(
-                    "product",
-                    `/${product.categorySlug}${product.kva ? `?kva=${product.kva}` : ""}`,
-                  )}
-                  target="_blank"
-                  rel="noopener"
-                  className="group flex items-center gap-3 rounded-2xl border-[1.5px] border-dashed border-volt bg-volt-50 px-4 py-3 text-[15px] leading-6 no-underline"
-                >
-                  <Icon name="tag" size={22} className="shrink-0 text-volt-800" />
-                  <span className="flex-1 text-body">
-                    Muốn tiết kiệm hơn? Xem{" "}
-                    <b className="text-ink">máy cũ{product.kva ? ` ${formatKva(product.kva)}` : ""}</b> đã chạy tải tại{" "}
-                    {site.usedSite.name}
-                  </span>
-                  <span className="font-bold text-volt-800 transition-transform group-hover:translate-x-1">↗</span>
-                </a>
               </div>
             </div>
             <div className="grid gap-4 lg:mt-4 lg:grid-cols-2 lg:gap-6">

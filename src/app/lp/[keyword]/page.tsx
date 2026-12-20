@@ -165,11 +165,7 @@ export default async function LandingPage({ params }: Props) {
                   <tr className="border-b border-line">
                     <td className="p-4" />
                     <th scope="col" className="bg-action p-4 text-white">Máy tại {site.name}</th>
-                    <th scope="col" className="p-4">
-                      <a href={usedSiteUrl("lp-compare")} target="_blank" rel="noopener" className="underline">
-                        Máy cũ · {site.usedSite.name} ↗
-                      </a>
-                    </th>
+                    <th scope="col" className="p-4">Máy cũ · {site.usedSite.name}</th>
                     <th scope="col" className="p-4">Máy trôi nổi</th>
                   </tr>
                 </thead>

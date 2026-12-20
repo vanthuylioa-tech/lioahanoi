@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LeadForm } from "@/components/forms/lead-form";
 import { Finder } from "@/components/home/finder";
-import { ClearanceArt, StabilizerArt, TradeInArt } from "@/components/home/hero-art";
+import { StabilizerArt, TradeInArt } from "@/components/home/hero-art";
 import { BannerSlide, Slide } from "@/components/home/hero-slides";
 import { FactoryArt, HouseArt, ShopArt } from "@/components/home/need-art";
 import { HeroCarousel } from "@/components/home/hero-carousel";
@@ -15,7 +15,7 @@ import { JsonLd } from "@/components/ui/json-ld";
 import { SectionTitle } from "@/components/ui/section-title";
 import { StoreCards } from "@/components/ui/store-cards";
 import { homeFaq } from "@/content/faq";
-import { site, usedSiteUrl } from "@/content/site";
+import { site } from "@/content/site";
 import { formatShortVnd } from "@/lib/format";
 import { spreadCapacities } from "@/lib/popularity";
 import { homeSchema } from "@/lib/structured-data";
@@ -26,8 +26,7 @@ import { db } from "@/server/repositories";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-/** `external`: link sang web máy cũ lioacu.com, mở tab mới */
-const shortcuts: { label: string; href: string; icon: IconName; note?: string; tile?: string; external?: boolean }[] = [
+const shortcuts: { label: string; href: string; icon: IconName; note?: string; tile?: string }[] = [
   { label: "Ổn áp 1 pha", href: "/on-ap-lioa-1-pha", icon: "onePhase" },
   { label: "Ổn áp 3 pha khô", href: "/on-ap-3-pha-kho", icon: "threePhase" },
   { label: "3 pha ngâm dầu", href: "/on-ap-3-pha-ngam-dau", icon: "oil" },
@@ -35,14 +34,7 @@ const shortcuts: { label: string; href: string; icon: IconName; note?: string; t
   { label: "Ổ cắm · Dây cáp", href: "/o-cam-day-cap", icon: "socket" },
   { label: "Chọn công suất", href: "/chon-cong-suat", icon: "pulse", note: "Tính theo thiết bị", tile: "bg-coal text-volt" },
   { label: "Thu cũ đổi mới", href: "/thu-mua-may-cu", icon: "rotate", note: "Trừ tiền vào máy mới", tile: "bg-coal text-volt" },
-  {
-    label: "Máy cũ giá rẻ ↗",
-    href: usedSiteUrl("home-shortcut"),
-    icon: "tag",
-    note: "Sang web LIOA Cũ",
-    tile: "bg-volt text-coal",
-    external: true,
-  },
+  { label: "Sửa chữa ổn áp", href: "/sua-chua-on-ap", icon: "wrench", note: "Tại cửa hàng và tận nơi", tile: "bg-volt text-coal" },
 ];
 
 const needs = [
@@ -144,18 +136,6 @@ export default async function HomePage() {
                   </ZaloLink>
                 </div>
               </Slide>
-              <Slide art={<ClearanceArt discount={0} />} tag={`Máy cũ · ${site.usedSite.name}`}>
-                <p className="text-[28px] leading-[36px] font-extrabold md:text-[40px] md:leading-[48px] lg:text-5xl lg:leading-[56px]">
-                  Cần rẻ hơn? <span className="text-volt">Xem máy cũ đã chạy tải</span>
-                </p>
-                <p className="max-w-[540px] text-[15px] leading-6 text-white/85 md:text-lg md:leading-7">
-                  Ổn áp tồn kho, siêu lướt và đã qua sử dụng của cùng hệ thống cửa hàng, bán trên web{" "}
-                  {new URL(site.usedSite.url).host}. Máy nào cũng chạy tải trước khi giao.
-                </p>
-                <a href={usedSiteUrl("home-hero")} target="_blank" rel="noopener" className="btn h-13 self-start btn-volt">
-                  Xem máy cũ giá rẻ ↗
-                </a>
-              </Slide>
             </HeroCarousel>
           </div>
         </section>
@@ -170,7 +150,6 @@ export default async function HomePage() {
               <Link
                 key={s.href}
                 href={s.href}
-                {...(s.external && { target: "_blank", rel: "noopener" })}
                 className="group flex items-center gap-2.5 rounded-2xl p-2 no-underline transition-colors hover:bg-action-50 md:gap-3.5 md:p-3"
               >
                 <span
@@ -267,30 +246,6 @@ export default async function HomePage() {
               ))}
             </ol>
           </section>
-
-          <aside
-            data-reveal="block"
-            className="flex flex-col gap-4 rounded-[20px] border-2 border-dashed border-volt bg-volt-50 p-5 md:flex-row md:items-center md:gap-6 md:p-6"
-          >
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-volt text-coal">
-              <Icon name="tag" size={28} strokeWidth={1.8} />
-            </span>
-            <div className="flex flex-1 flex-col gap-1">
-              <b className="text-lg leading-6 lg:text-xl">Ngân sách hạn chế? Xem máy cũ giá mềm hơn</b>
-              <p className="text-[15px] leading-6 text-body">
-                Cùng {site.stores.length} cửa hàng ở Hà Nội, máy tồn kho, siêu lướt và đã qua sử dụng được bán riêng trên{" "}
-                <b className="text-ink">{site.usedSite.name}</b>: kiểm tra tải trước khi giao, có video máy thật.
-              </p>
-            </div>
-            <a
-              href={usedSiteUrl("home-band")}
-              target="_blank"
-              rel="noopener"
-              className="btn sheen h-12 shrink-0 btn-volt md:px-6!"
-            >
-              Xem máy cũ tại {new URL(site.usedSite.url).host} ↗
-            </a>
-          </aside>
 
           {reviews && (
             <section className="grid gap-6 rounded-[20px] border border-line bg-white p-5 lg:grid-cols-[260px_1fr] lg:p-8">
