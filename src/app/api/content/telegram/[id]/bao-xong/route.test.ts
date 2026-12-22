@@ -70,6 +70,13 @@ it("bài đang hiện: chỉ gửi link bài", async () => {
   expect(sent[0].text).not.toContain("quan-tri");
 });
 
+it("máy trùng: báo đã cập nhật ảnh, không báo viết bài mới", async () => {
+  found.published = true;
+  await call({ updated: true });
+  expect(sent[0].text).toContain("Đã cập nhật ảnh cho bài có sẵn: Ổn áp LIOA DRII 15kVA");
+  expect(sent[0].text).not.toContain("Đã viết xong");
+});
+
 it("bài chưa xong, chưa có bài, sai khoá thì không gửi", async () => {
   found.product.videos = [];
   found.product.stillImage = null;

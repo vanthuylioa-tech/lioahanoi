@@ -16,10 +16,10 @@ export function missingParts(product: Pick<Product, "look" | "stillImage" | "vid
 }
 
 /** Tin bot trả lời dưới tin gốc trong nhóm "viết bài". Bài đang ẩn thì đưa link duyệt, vì khách chưa mở được link bài. */
-export function articleMessage(product: Pick<Product, "slug" | "name" | "variants">, published: boolean, note?: string | null) {
+export function articleMessage(product: Pick<Product, "slug" | "name" | "variants">, published: boolean, { note, updated }: { note?: string | null; updated?: boolean } = {}) {
   const prices = product.variants.map((v) => `${conditions[v.condition].short}: ${formatVnd(v.price)}`);
   return [
-    `✅ Đã viết xong: ${product.name}`,
+    `✅ ${updated ? "Đã cập nhật ảnh cho bài có sẵn" : "Đã viết xong"}: ${product.name}`,
     ...prices,
     "",
     published

@@ -92,17 +92,31 @@ curl -s -X PATCH "$CONTENT_API_URL/api/content/telegram/<id>" -H "Authorization:
   -H 'Content-Type: application/json' -d '{"status":"bo"}'
 ```
 
-**Trùng sản phẩm thì báo lại, chưa viết.** Trước khi viết, so từng tin với máy đã có trên web và với các tin khác đang chờ:
+**Trùng máy đã có thì cập nhật ảnh vào bài cũ, không viết bài mới, không hỏi** (chủ shop chốt 22/12/2026). Trước khi viết,
+so từng tin với máy đã có trên web và với các tin khác đang chờ:
 
 ```bash
 curl -s "$CONTENT_API_URL/api/products"          # máy đang hiện: model, kva, condition, price, image, href
-curl -s "$CONTENT_API_URL/api/content/telegram?status=da-viet" -H "Authorization: Bearer $CONTENT_API_KEY"   # tin đã viết, có thể còn ẩn
+curl -s "$CONTENT_API_URL/api/content/telegram?status=da-viet" -H "Authorization: Bearer $CONTENT_API_KEY"   # tin đã viết
 ```
 
-- Nghi trùng khi cùng model, công suất và tình trạng (tên viết khác vẫn tính: "SH-10000 II" = "SH 10kVA"), hoặc cùng ảnh, cùng số seri.
-- Mở ảnh hai bên mà so, rồi báo người dùng: tin nào, trùng với link nào, giống và khác ở đâu (giá, tình trạng, seri, đời máy).
-  Hỏi chọn một: bỏ tin, cập nhật bài cũ, hay vẫn đăng bài riêng vì là máy khác. Chưa trả lời thì chưa thêm máy đó, cứ làm tiếp các tin không trùng.
-- Không tự xoá, tự gộp hay tự sửa bài cũ. API báo 409 trùng `slug` cũng là dấu hiệu trùng: kiểm tra như trên trước khi đổi `slug`.
+- **Trùng** là cùng hãng, model (kể cả "II"), công suất, tình trạng, và nhìn ảnh thì cùng kiểu máy: màu vỏ, loại đồng hồ, số át.
+  Tên viết khác vẫn tính ("SH-10000" = "SH 10kVA"). Vết xước, tem dán, góc chụp khác nhau vẫn là trùng.
+- **Không trùng**, viết bài mới: khác tình trạng, khác đời, khác màu vỏ, đồng hồ kim với điện tử, một át với hai át.
+- Nhiều bài cũ cùng khớp: cập nhật bài có ảnh giống nhất, rồi đến bài cùng giá.
+- Hai tin đang chờ là cùng một máy: viết một bài, gộp ảnh của cả hai.
+
+Cập nhật bài cũ:
+1. Đọc bài cũ (`GET /api/content/products/<slug>`), lưu `sku` và danh sách ảnh cũ vào `.data/anh-trung/<slug>-<id tin>.json` để còn trả lại được.
+2. PATCH `/api/content/products/<slug>` với `{"variantImages": {"<sku>": [...]}}`: **ảnh của tin mới đứng đầu, thay ảnh cũ**. Chỉ giữ lại
+   ảnh cũ chụp góc mà tin mới không có (mặt sau, ruột máy). Danh sách gửi lên thay cả danh sách cũ, thiếu ảnh nào là mất ảnh đó.
+3. Làm nét, canh thẳng ảnh đại diện mới (bước 2), rồi dựng lại video (bước 6) vì video dùng 2 ảnh đầu của máy.
+4. Nối tin vào bài: PATCH `/api/content/telegram/<id>` với `{"status": "da-viet", "productSlug": "<slug>"}`.
+5. Gửi link lên nhóm như bước 8, thêm `"updated": true`.
+
+Chỉ đổi ảnh: không sửa chữ, giá, thông số của bài cũ. Giá trong tin khác giá trên web, hoặc bài cũ đang ẩn hay hết hàng: ghi vào `note`
+và báo người dùng (vd. "giá trong tin 8.500.000đ, trên web 8.200.000đ"). Bài cũ đang ẩn thì gửi kèm `"publish": false`.
+API báo 409 trùng `slug` cũng là dấu hiệu trùng: kiểm tra như trên trước khi đổi `slug`.
 
 ## 4. Viết bài
 
@@ -222,7 +236,7 @@ curl -s -X POST "$CONTENT_API_URL/api/content/telegram/<id tin>/bao-xong" -H "Au
 - Chỉ giữ ẩn (`"publish": false`) khi người dùng bảo.
 - Mỗi máy gọi **một lần**: gọi lại là nhóm nhận thêm một tin. Chỉ gọi lại khi lệnh báo lỗi.
 - Lỗi 409: bài còn thiếu phần ghi trong lỗi, làm nốt rồi gửi. Lỗi 502: Telegram không nhận, báo người dùng, không thử quá 2 lần.
-- Tin bỏ qua, tin nghi trùng, tin đang chờ hỏi thì không gửi.
+- Tin bỏ qua, tin đang chờ hỏi thì không gửi.
 
 Sau đó báo cho người dùng ở đây:
 
@@ -230,4 +244,4 @@ Mỗi máy một dòng: tên máy, giá, có mấy video (thợ quay + giới th
 Máy nào có **số tự tra**: ghi ngay dưới dòng của máy đó, số nào, lấy ở đâu (tên trang hoặc "bảng tra"),
 để chủ shop so với máy thật, sai thì sửa hoặc ẩn ở trang quản trị.
 Ô nào tra không ra, ảnh đại diện nào cần chụp lại thì liệt kê để người dùng hỏi kỹ thuật viên.
-Tin nghi trùng: ghi riêng, kèm link máy đã có và đang chờ người dùng quyết.
+Tin trùng: ghi riêng là đã cập nhật ảnh cho bài nào (link), giá trong tin có khác giá trên web không.

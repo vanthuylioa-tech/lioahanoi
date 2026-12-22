@@ -9,6 +9,8 @@ import { sendTelegramMessage } from "@/server/telegram";
 const doneSchema = z.object({
   /** false: giữ bài ở dạng ẩn, chỉ gửi link duyệt */
   publish: z.boolean().default(true),
+  /** true: máy trùng, chỉ cập nhật ảnh vào bài đã có */
+  updated: z.boolean().default(false),
   /** Điều chủ shop cần xem lại: số tự tra, tình trạng tự xếp… */
   note: z.string().trim().max(1000).nullish(),
 });
@@ -36,7 +38,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const photo = post.items.find((i) => i.media) ?? post.items[0]; // trả lời dưới ảnh máy, không dưới tin chữ
   try {
-    await sendTelegramMessage(post.chatId, articleMessage(found.product, published, data.note), photo?.messageId);
+    await sendTelegramMessage(post.chatId, articleMessage(found.product, published, data), photo?.messageId);
   } catch (error) {
     return fail(502, `${published ? "Bài đã hiện trên web nhưng chưa" : "Chưa"} gửi được Telegram: ${error instanceof Error ? error.message : error}`);
   }
