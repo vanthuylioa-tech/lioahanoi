@@ -75,9 +75,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                         <input type="hidden" name="sku" value={v.sku} />
                         <input type="hidden" name="images" value={imagesToLines(v.images)} />
                         <input type="hidden" name="alt" value={p.name} />
+                        <input type="hidden" name="stockBefore" value={v.stock ?? ""} />
                         <span className="w-16 font-mono text-xs">{v.sku}</span>
                         <span className="w-24 text-xs">{conditions[v.condition].short}</span>
-                        <input name="price" defaultValue={v.price} inputMode="numeric" aria-label="Giá bán" className={input} disabled={!writable} />
+                        <input name="price" defaultValue={v.price} required inputMode="numeric" aria-label="Giá bán" className={input} disabled={!writable} />
                         <input
                           name="compareAtPrice"
                           defaultValue={v.compareAtPrice ?? ""}

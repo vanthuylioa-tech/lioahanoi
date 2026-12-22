@@ -465,17 +465,30 @@ export const mysqlRepositories: Repositories = {
     updateVariant: async (sku, u) => {
       const db = await ready();
       const [res] = await db.execute<ResultSetHeader>(
-        "UPDATE product_variants SET price = ?, compare_at_price = ?, stock = ?, images = ? WHERE sku = ?",
-        [u.price, u.compareAtPrice, u.stock, json(u.images), sku],
+        `UPDATE product_variants SET price = ?, compare_at_price = ?, images = ?${u.stock ? ", stock = ?" : ""}
+         WHERE sku = ?${u.stock ? " AND stock <=> ?" : ""}`,
+        [u.price, u.compareAtPrice, json(u.images), ...(u.stock ? [u.stock.to, sku, u.stock.from] : [sku])],
       );
-      if (res.affectedRows === 0) throw new Error(`Không có mã ${sku}`);
+      if (res.affectedRows === 0) {
+        const [rows] = await db.execute<RowDataPacket[]>("SELECT stock FROM product_variants WHERE sku = ?", [sku]);
+        if (!rows[0]) throw new Error(`Không có mã ${sku}`);
+        throw new Error(`Chưa lưu: tồn kho ${sku} vừa đổi thành ${rows[0].stock ?? "trống"}. Tải lại trang rồi sửa lại.`);
+      }
+      // Đổi giá, tồn kho là trang sản phẩm đổi: cập nhật lastmod trong sitemap
+      if (res.changedRows > 0) {
+        await db.execute(
+          "UPDATE products p JOIN product_variants v ON v.product_id = p.id SET p.updated_at = UTC_TIMESTAMP() WHERE v.sku = ?",
+          [sku],
+        );
+      }
     },
     updateProductContent: (slug, u) =>
       transaction(async (conn) => {
         const id = await productId(conn, slug);
         await conn.execute(
           `UPDATE products SET name = ?, short_name = ?, headline = ?, description = ?, body = ?, highlights = ?,
-             suitable_for = ?, model_glb = ?, model_usdz = ?, spin_frames = ?, interior_images = ? WHERE id = ?`,
+             suitable_for = ?, model_glb = ?, model_usdz = ?, spin_frames = ?, interior_images = ?,
+             updated_at = UTC_TIMESTAMP() WHERE id = ?`,
           [
             u.name, u.shortName, u.headline, u.description, json(u.body), json(u.highlights), json(u.suitableFor),
             u.model3d?.glb ?? null, u.model3d?.usdz ?? null, json(u.spinFrames), json(u.interiorImages), id,

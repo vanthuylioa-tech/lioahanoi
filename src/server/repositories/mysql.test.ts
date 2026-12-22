@@ -79,7 +79,7 @@ describe.skipIf(!url)("MySQL", async () => {
     await repo.closePool(); // lần đọc sau coi như web vừa khởi động lại
     expect(await catalog.getProduct(slug)).toBeNull();
     expect(await admin.getProductForEdit(slug)).toEqual({
-      product: { ...oldProduct, look: null, stillImage: null },
+      product: { ...oldProduct, look: null, stillImage: null, updatedAt: expect.any(String) },
       published: false,
     });
   });
@@ -87,7 +87,7 @@ describe.skipIf(!url)("MySQL", async () => {
   it("đặt hàng trừ tồn kho; không đủ hàng thì không lưu gì", async () => {
     const { admin, orders, catalog } = repo.mysqlRepositories;
     const sku = seedProducts[0].variants[0].sku;
-    await admin.updateVariant(sku, { price: 5_000_000, compareAtPrice: null, stock: 2, images: [] });
+    await admin.updateVariant(sku, { price: 5_000_000, compareAtPrice: null, stock: { from: seedProducts[0].variants[0].stock, to: 2 }, images: [] });
 
     await orders.create(order([{ sku, name: "Máy", qty: 2, unitPrice: 5_000_000 }], "NLTEST00001"));
     const after = (await catalog.listProducts()).flatMap((p) => p.variants).find((v) => v.sku === sku)!;
@@ -118,6 +118,27 @@ describe.skipIf(!url)("MySQL", async () => {
     const restored = (await catalog.listProducts()).flatMap((p) => p.variants).find((v) => v.sku === sku)!;
     expect(restored.stock).toBe(2);
     await expect(admin.setOrderStatus("NLTEST00001", "moi")).rejects.toThrow("không mở lại");
+  });
+
+  it("sửa giá không đụng tồn kho; kho vừa đổi thì không ghi đè", async () => {
+    const { admin } = repo.mysqlRepositories;
+    const { sku } = seedProducts[1].variants[0];
+    const slug = seedProducts[1].slug;
+    const read = async () => (await admin.getProductForEdit(slug))!.product.variants.find((v) => v.sku === sku)!;
+    const save = (price: number, stock?: { from: number | null; to: number | null }) =>
+      admin.updateVariant(sku, { price, compareAtPrice: null, images: [], stock });
+
+    await save(1_000_000, { from: (await read()).stock, to: 3 });
+    await save(2_000_000);
+    expect(await read()).toMatchObject({ price: 2_000_000, stock: 3 });
+    // Lưu lại đúng số cũ vẫn được, không báo lỗi nhầm
+    await save(2_000_000, { from: 3, to: 3 });
+    await expect(save(9_000_000, { from: 5, to: 4 })).rejects.toThrow("vừa đổi thành 3");
+    expect(await read()).toMatchObject({ price: 2_000_000, stock: 3 });
+    await save(2_000_000, { from: 3, to: null });
+    await save(2_000_000, { from: null, to: 1 });
+    expect((await read()).stock).toBe(1);
+    await expect(admin.updateVariant("KHONG-CO", { price: 1, compareAtPrice: null, images: [] })).rejects.toThrow("Không có mã");
   });
 
   it("lưu nội dung, 3D, video; ẩn sản phẩm thì khách không thấy", async () => {

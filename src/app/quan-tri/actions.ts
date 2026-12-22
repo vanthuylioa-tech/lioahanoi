@@ -32,6 +32,17 @@ const str = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 const optional = (form: FormData, key: string) => str(form, key) || null;
 const money = z.coerce.number().int("Giá phải là số nguyên").min(0, "Giá không được âm");
 
+/** Giá bán bắt buộc: để trống hay gõ 0 thì báo lỗi, không lưu thành máy 0 đồng */
+function requiredPrice(value: string) {
+  const price = optionalMoney(value);
+  if (!price) throw new Error("Nhập giá bán lớn hơn 0. Muốn ngừng bán thì ẩn máy hoặc để tồn kho 0.");
+  return price;
+}
+
+function parseStock(value: string) {
+  return value === "" ? null : z.coerce.number().int().min(0, "Tồn kho không được âm").parse(value);
+}
+
 function optionalMoney(value: string) {
   if (!value) return null;
   return money.parse(value.replace(/[.\s,₫]/g, ""));
@@ -75,11 +86,13 @@ export async function setQuoteStatusAction(_: ActionState, form: FormData) {
 export async function updateVariantAction(_: ActionState, form: FormData) {
   return run(async () => {
     const sku = str(form, "sku");
-    const stockText = str(form, "stock");
+    const stock = parseStock(str(form, "stock"));
+    const stockBefore = parseStock(str(form, "stockBefore"));
     await db.admin.updateVariant(sku, {
-      price: optionalMoney(str(form, "price")) ?? 0,
+      price: requiredPrice(str(form, "price")),
       compareAtPrice: optionalMoney(str(form, "compareAtPrice")),
-      stock: stockText === "" ? null : z.coerce.number().int().min(0, "Tồn kho không được âm").parse(stockText),
+      // Không sửa ô tồn kho thì không ghi: khách có thể vừa đặt máy trong lúc trang này đang mở
+      stock: stock === stockBefore ? undefined : { from: stockBefore, to: stock },
       images: linesToImages(str(form, "images"), str(form, "alt")),
     });
     refreshShop();

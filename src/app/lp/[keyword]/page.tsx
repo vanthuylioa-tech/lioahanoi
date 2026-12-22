@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Assistant } from "@/components/assistant/assistant";
 import { HoldButton } from "@/components/forms/hold-button";
 import { LeadForm } from "@/components/forms/lead-form";
@@ -12,9 +12,9 @@ import { Price } from "@/components/product/price";
 import { ProductPhoto } from "@/components/product/product-photo";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
-import { getLanding, pickLandingItems, usedLandingPath } from "@/content/landings";
+import { getLanding, pickLandingItems } from "@/content/landings";
 import { SectionTitle } from "@/components/ui/section-title";
-import { site, usedSiteUrl, warrantyText } from "@/content/site";
+import { site, warrantyText } from "@/content/site";
 import { conditions } from "@/lib/conditions";
 import { formatVnd } from "@/lib/format";
 import { getListing } from "@/server/catalog";
@@ -54,10 +54,8 @@ const steps = [
 ];
 
 export default async function LandingPage({ params }: Props) {
-  const keyword = (await params).keyword;
-  const usedPath = usedLandingPath(keyword);
-  if (usedPath) redirect(usedSiteUrl("lp-redirect", usedPath));
-  const landing = getLanding(keyword);
+  // Từ khoá máy cũ ("-cu") đã được src/proxy.ts chuyển sang lioacu.com
+  const landing = getLanding((await params).keyword);
   if (!landing) notFound();
   const items = pickLandingItems(landing, await getListing());
   const [before, after] = landing.h1.split(landing.highlight);

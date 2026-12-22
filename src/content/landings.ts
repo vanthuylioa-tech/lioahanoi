@@ -1,4 +1,5 @@
 import type { ListingItem } from "@/lib/types";
+import { usedSiteUrl } from "./site";
 
 /** Mỗi nhóm quảng cáo một mục. Thêm mục mới là có ngay trang /lp/<keyword>. */
 export interface Landing {
@@ -68,6 +69,19 @@ export const landings: Landing[] = [
 /** Từ khoá máy cũ (ví dụ "on-ap-lioa-1-pha-cu") thì trả về đường dẫn bên lioacu.com, còn lại null */
 export function usedLandingPath(keyword: string) {
   return /-cu$/.test(keyword) ? `/lp/${keyword}` : null;
+}
+
+/**
+ * Quảng cáo máy cũ lỡ trỏ về web này: link đầy đủ sang lioacu.com, giữ nguyên gclid, utm_* của quảng cáo
+ * để Google Ads vẫn ghi nhận chuyển đổi. Không phải trang máy cũ thì null.
+ */
+export function usedLandingUrl(pathname: string, params: URLSearchParams) {
+  const keyword = pathname.match(/^\/lp\/([\w-]+)\/?$/)?.[1];
+  const path = keyword && usedLandingPath(keyword);
+  if (!path) return null;
+  const url = new URL(usedSiteUrl("lp-redirect", path));
+  params.forEach((value, key) => url.searchParams.set(key, value));
+  return url.toString();
 }
 
 export function getLanding(keyword: string) {

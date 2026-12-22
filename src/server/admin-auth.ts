@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { clientIp } from "./http";
 
 /**
  * Đăng nhập trang quản trị bằng một mật khẩu chung đặt ở biến ADMIN_PASSWORD (ít nhất 12 ký tự).
@@ -52,7 +53,7 @@ export async function login(password: string): Promise<string | null> {
   const key = secret();
   if (!key) return "Chưa đặt ADMIN_PASSWORD (ít nhất 12 ký tự) trong biến môi trường.";
 
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  const ip = clientIp(await headers());
   const now = Date.now();
   const entry = attempts.get(ip);
   if (entry && entry.resetAt > now && entry.count >= 8) return "Sai quá nhiều lần. Thử lại sau 15 phút.";

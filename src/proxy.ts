@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { usedLandingUrl } from "@/content/landings";
 import { resolveOldUrl, WORDPRESS_PARAMS } from "@/lib/redirects";
 
 export function proxy(request: NextRequest) {
@@ -9,6 +10,10 @@ export function proxy(request: NextRequest) {
   if (host.startsWith("www.")) {
     return NextResponse.redirect(`https://${host.slice(4)}${pathname}${search}`, 301);
   }
+
+  // Làm ở đây thay vì trong trang /lp: trang được giữ sẵn (ISR) nên không đọc được gclid của từng lượt bấm
+  const used = usedLandingUrl(pathname, request.nextUrl.searchParams);
+  if (used) return NextResponse.redirect(used, 307);
 
   const target = resolveOldUrl(pathname, search);
   if (target) {

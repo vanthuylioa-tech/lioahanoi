@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { categories } from "@/content/categories";
-import { getLanding, pickLandingItems, usedLandingPath } from "@/content/landings";
+import { getLanding, pickLandingItems, usedLandingPath, usedLandingUrl } from "@/content/landings";
 import { oldCategories, oldProducts } from "@/content/redirects";
 import { seedProducts } from "@/test/sample-products";
 import { recommendCapacity } from "./capacity";
@@ -187,5 +187,11 @@ describe("trang quảng cáo", () => {
     expect(usedLandingPath("on-ap-lioa-1-pha-cu")).toBe("/lp/on-ap-lioa-1-pha-cu");
     expect(usedLandingPath("on-ap-lioa-1-pha")).toBeNull();
     expect(getLanding("on-ap-lioa-1-pha-cu")).toBeUndefined();
+
+    const url = new URL(usedLandingUrl("/lp/on-ap-lioa-1-pha-cu/", new URLSearchParams("gclid=abc&utm_source=google"))!);
+    expect(url.origin + url.pathname).toBe("https://lioacu.com/lp/on-ap-lioa-1-pha-cu");
+    expect(Object.fromEntries(url.searchParams)).toMatchObject({ gclid: "abc", utm_source: "google", utm_campaign: "lp-redirect" });
+    expect(usedLandingUrl("/lp/on-ap-lioa-1-pha", new URLSearchParams())).toBeNull();
+    expect(usedLandingUrl("/on-ap-cu", new URLSearchParams())).toBeNull();
   });
 });

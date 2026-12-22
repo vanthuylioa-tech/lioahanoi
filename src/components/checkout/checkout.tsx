@@ -25,6 +25,15 @@ interface Confirmation {
 
 const FORM_ID = "checkout-form";
 
+/** Máy vừa hết hoặc còn ít hơn số khách chọn: bỏ khỏi giỏ, trả câu báo cho khách. Giỏ không đổi thì trả null. */
+function syncCart(result: PricedCart) {
+  if (!result.unavailable.length && !result.adjusted.length) return null;
+  cart.replace(result.lines.map(({ sku, qty }) => ({ sku, qty })));
+  return result.unavailable.length
+    ? "Một số máy không còn bán nên đã bỏ khỏi giỏ."
+    : "Số lượng đã giảm theo số máy còn trong kho.";
+}
+
 export function Checkout() {
   const items = useCart();
   const [priced, setPriced] = useState<PricedCart | null>(null);
@@ -51,14 +60,8 @@ export function Checkout() {
         setPriced(result);
         setError(null);
         setLoading(false);
-        if (result.unavailable.length || result.adjusted.length) {
-          setNotice(
-            result.unavailable.length
-              ? "Một số máy không còn bán nên đã bỏ khỏi giỏ."
-              : "Số lượng đã giảm theo số máy còn trong kho.",
-          );
-          cart.replace(result.lines.map(({ sku, qty }) => ({ sku, qty })));
-        }
+        const changed = syncCart(result);
+        if (changed) setNotice(changed);
       })
       .catch((e) => {
         if (controller.signal.aborted) return;
@@ -113,7 +116,16 @@ export function Checkout() {
       if (e instanceof ApiError) {
         setError(e.message);
         setFieldErrors(e.fieldErrors);
-        if (e.status === 409) setPriced(e.payload.cart as PricedCart);
+        if (e.status === 409) {
+          const fresh = e.payload.cart as PricedCart;
+          setPriced(fresh);
+          // Phải sửa cả giỏ đã lưu, không thì bấm đặt lại vẫn gửi máy đã hết và bị từ chối mãi
+          const changed = syncCart(fresh);
+          if (changed) {
+            setNotice(`${changed} Xem lại giỏ rồi bấm Đặt hàng lần nữa.`);
+            window.scrollTo({ top: 0 });
+          }
+        }
         const first = Object.keys(e.fieldErrors)[0]?.split(".").at(-1);
         const input = first && form.elements.namedItem(first);
         if (input instanceof HTMLElement) input.focus();

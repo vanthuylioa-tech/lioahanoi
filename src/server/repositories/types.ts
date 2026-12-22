@@ -49,7 +49,8 @@ export interface AdminProduct {
 export interface VariantUpdate {
   price: number;
   compareAtPrice: number | null;
-  stock: number | null;
+  /** Bỏ trống = giữ nguyên. `from` là số lúc mở trang: kho đã khác đi thì báo lỗi thay vì ghi đè. */
+  stock?: { from: number | null; to: number | null };
   images: ProductImage[];
 }
 

@@ -30,12 +30,20 @@ const WINDOW_MS = 10 * 60_000;
 const hits = new Map<string, { count: number; resetAt: number }>();
 
 /**
+ * IP của khách, dùng để đếm số lần gửi. Máy chủ Hostinger ghi IP thật vào CUỐI x-forwarded-for; các giá trị
+ * đứng trước là do người gửi tự khai nên không được tin (đổi IP giả mỗi lần gửi là hết bị chặn).
+ * Nếu sau này đặt CDN hay proxy phía trước thì giá trị cuối là IP của CDN: phải sửa lại hàm này.
+ */
+export function clientIp(headers: Pick<Headers, "get">) {
+  return headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unknown";
+}
+
+/**
  * Chặn gửi form dồn dập theo IP. Bộ đếm nằm trong RAM của từng tiến trình,
  * nên khi chạy nhiều máy chủ thì cần chuyển sang Redis hoặc chặn ở tầng proxy.
  */
 export function isRateLimited(request: Request, bucket: string, limit = 10) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-  const key = `${bucket}:${ip}`;
+  const key = `${bucket}:${clientIp(request.headers)}`;
   const now = Date.now();
   const entry = hits.get(key);
   if (!entry || entry.resetAt < now) {

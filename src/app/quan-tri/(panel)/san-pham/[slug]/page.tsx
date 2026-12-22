@@ -35,13 +35,14 @@ export default async function EditProductPage({ params }: { params: Promise<{ sl
           <ActionForm key={v.sku} action={updateVariantAction} className="flex flex-col gap-3 rounded-xl border border-line p-3">
             <input type="hidden" name="sku" value={v.sku} />
             <input type="hidden" name="alt" value={p.name} />
+            <input type="hidden" name="stockBefore" value={v.stock ?? ""} />
             <b className="text-sm">
               {v.sku} · {conditions[v.condition].label}
             </b>
             <div className="grid gap-3 sm:grid-cols-3">
               <label className={label}>
                 Giá bán (đồng)
-                <input name="price" defaultValue={v.price} inputMode="numeric" className={field} />
+                <input name="price" defaultValue={v.price} required inputMode="numeric" className={field} />
               </label>
               <label className={label}>
                 Giá gạch ngang
