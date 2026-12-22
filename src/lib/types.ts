@@ -132,7 +132,7 @@ export interface PricedCart {
   subtotal: number;
   discount: number;
   coupon: string | null;
-  /** Phí giao chưa gồm ở đây: nhân viên báo khi gọi xác nhận */
+  /** Chưa gồm thuế VAT (site.priceIncludesVat) và phí giao nếu có */
   total: number;
 }
 

@@ -35,7 +35,7 @@ export function orderMessage(order: Order) {
       `Thanh toán: ${order.payment === "bank" ? "Chuyển khoản" : "Tiền mặt khi nhận"}`,
       ...order.lines.map((l) => `- ${l.qty} × ${l.name} (${l.sku}) · ${formatVnd(l.unitPrice * l.qty)}`),
       order.discount ? `Giảm giá ${order.coupon}: -${formatVnd(order.discount)}` : null,
-      `Tổng: ${formatVnd(order.total)}`,
+      `Tổng: ${formatVnd(order.total)}${site.priceIncludesVat ? "" : " (chưa gồm VAT)"}`,
       order.invoice ? `Xuất hoá đơn: ${order.invoice.companyName} · MST ${order.invoice.taxCode}` : null,
       c.note ? `Ghi chú: ${c.note}` : null,
       `${site.url}/quan-tri`,

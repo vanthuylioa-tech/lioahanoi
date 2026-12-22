@@ -1,12 +1,12 @@
-import { manufacturerWarranty, site } from "./site";
+import { manufacturerWarranty, site, vatText } from "./site";
 
 export interface Faq {
   question: string;
   answer: string;
 }
 
-const shipping = site.innerCityShipping
-  ? `Có, giao toàn quốc. Nội thành Hà Nội: ${site.innerCityShipping}. Các tỉnh khác báo phí trước khi giao.`
+const shipping = site.freeShipping
+  ? "Có, giao hàng toàn quốc và miễn phí giao hàng."
   : "Có, giao hàng toàn quốc. Phí giao tuỳ địa chỉ và cân nặng máy; nhân viên báo phí trước khi giao.";
 
 const usedHost = new URL(site.usedSite.url).host;
@@ -24,6 +24,10 @@ export const homeFaq: Faq[] = [
       : `Máy LIOA mới bảo hành theo chính sách của hãng. ${manufacturerWarranty.stabilizer} ${manufacturerWarranty.exchange} Nhân viên xem tem ngày sản xuất và báo hạn của đúng máy trước khi bạn đặt.`,
   },
   { question: "Có giao hàng đi tỉnh không?", answer: shipping },
+  {
+    question: "Giá trên web đã gồm thuế VAT chưa?",
+    answer: `${vatText}. Cần hoá đơn, bạn chọn xuất hoá đơn khi đặt hàng rồi điền tên công ty và mã số thuế.`,
+  },
   {
     question: "Có bán máy cũ, máy thanh lý giá rẻ không?",
     answer: `Có. Máy tồn kho, siêu lướt và đã qua sử dụng được bán riêng trên web ${site.usedSite.name} (${usedHost}), cùng hệ thống cửa hàng. Máy cũ đều được kiểm tra, chạy tải trước khi giao.`,

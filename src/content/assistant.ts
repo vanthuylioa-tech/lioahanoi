@@ -218,8 +218,8 @@ export const preparedAnswers: PreparedAnswer[] = [
   },
   {
     id: "hoa-don",
-    ask: ["hoa don", "xuat vat", "co vat", "vat khong", "hoa don do"],
-    answer: "Có. Khi đặt hàng trên web, bạn chọn xuất hoá đơn rồi điền tên công ty và mã số thuế. Cần hỏi thêm về thuế, gọi hotline để nhân viên báo rõ.",
+    ask: ["hoa don", "xuat vat", "co vat", "vat khong", "hoa don do", "gom vat", "bao gom thue", "gom thue", "thue vat", "vat chua", "co thue"],
+    answer: `Có xuất hoá đơn. ${faq(homeFaq, "Giá trên web đã gồm thuế VAT chưa?")}`,
     contact: true,
     first: true,
   },

@@ -111,7 +111,8 @@ function describeNeeds(needs: Needs) {
 const priceRange = (items: ListingItem[]) => {
   const prices = items.map((i) => i.price);
   const [min, max] = [Math.min(...prices), Math.max(...prices)];
-  return min === max ? `giá ${formatVnd(min)}` : `giá từ ${formatVnd(min)} đến ${formatVnd(max)}`;
+  const range = min === max ? `giá ${formatVnd(min)}` : `giá từ ${formatVnd(min)} đến ${formatVnd(max)}`;
+  return site.priceIncludesVat ? range : `${range} (chưa gồm VAT)`;
 };
 
 /** Máy trùng tên, tình trạng, giá thì chỉ hiện một */

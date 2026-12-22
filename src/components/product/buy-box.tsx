@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
-import { shippingText, site, storeDirectionsUrl, warrantyText } from "@/content/site";
+import { shippingText, site, storeDirectionsUrl, vatText, warrantyText } from "@/content/site";
 import { conditions } from "@/lib/conditions";
 import { formatInputRange, formatKva, formatShortVnd, formatVnd } from "@/lib/format";
 import { AddToCartButton } from "./add-to-cart-button";
@@ -53,6 +53,9 @@ export function BuyBox() {
             Tiết kiệm {formatShortVnd(variant.compareAtPrice - variant.price)}
           </span>
         )}
+        <span className="w-full text-[13px] text-body">
+          {vatText} · {shippingText}
+        </span>
       </div>
 
       {quick.length > 0 && (

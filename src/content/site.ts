@@ -48,8 +48,10 @@ export const site = {
   warrantyMonths: null as number | null,
   /** Đổi máy trong bao nhiêu ngày nếu lỗi kỹ thuật */
   exchangeDays: null as number | null,
-  /** Ví dụ: "miễn phí" hoặc "200.000₫" */
-  innerCityShipping: null as string | null,
+  /** false thì web ghi "báo phí trước khi giao" */
+  freeShipping: true as boolean,
+  /** false: mọi chỗ hiện giá có ghi chú chưa gồm thuế VAT */
+  priceIncludesVat: false as boolean,
   /** Giao máy 3 pha trong bao nhiêu ngày */
   threePhaseLeadDays: null as number | null,
   /** Tổng số máy đã giao, ví dụ "12.000+" */
@@ -116,9 +118,9 @@ export const manufacturerWarranty = {
     "Ổn áp 1 pha từ 10kVA trở xuống còn được đổi máy mới trong 6 tháng kể từ ngày mua hoặc 12 tháng kể từ ngày sản xuất nếu lỗi do hãng.",
 };
 
-export const shippingText = site.innerCityShipping
-  ? `Giao & lắp đặt nội thành Hà Nội: ${site.innerCityShipping}`
-  : "Giao hàng toàn quốc, báo phí trước khi giao";
+export const shippingText = site.freeShipping ? "Miễn phí giao hàng" : "Giao hàng toàn quốc, báo phí trước khi giao";
+
+export const vatText = site.priceIncludesVat ? "Giá đã bao gồm thuế VAT" : "Giá chưa bao gồm thuế VAT";
 
 /**
  * Link sang web máy cũ (lioacu.com), có gắn UTM để bên đó đo được khách từ web này sang.

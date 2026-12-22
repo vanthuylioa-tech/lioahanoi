@@ -9,7 +9,7 @@ import { ProductPhoto } from "@/components/product/product-photo";
 import { CallLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
 import { provinceOptions } from "@/content/options";
-import { site, storeAddress } from "@/content/site";
+import { shippingText, site, storeAddress, vatText } from "@/content/site";
 import { ApiError, postJson } from "@/lib/api";
 import { cart, useCart } from "@/lib/cart-store";
 import { conditions } from "@/lib/conditions";
@@ -197,7 +197,7 @@ export function Checkout() {
           <section className={card}>
             <h2 className="text-lg font-bold lg:text-xl">Nhận hàng</h2>
             <div className="grid gap-2.5 md:grid-cols-2">
-              <Choice name="method" checked={method === "delivery"} onSelect={() => setMethod("delivery")} title="Giao & lắp tận nơi" text="Nhân viên báo phí trước khi giao" />
+              <Choice name="method" checked={method === "delivery"} onSelect={() => setMethod("delivery")} title="Giao & lắp tận nơi" text={shippingText} />
               <Choice name="method" checked={method === "pickup"} onSelect={() => setMethod("pickup")} title="Nhận tại cửa hàng" text="Xem máy chạy tải rồi mới lấy" />
             </div>
             <div className="grid gap-3.5 md:grid-cols-2">
@@ -262,12 +262,13 @@ export function Checkout() {
           <dl className="flex flex-col gap-2.5 text-[15px]">
             <Row label="Tạm tính" value={priced ? formatVnd(priced.subtotal) : "…"} />
             {!!priced?.discount && <Row label="Giảm giá" value={`−${formatVnd(priced.discount)}`} />}
-            <Row label="Giao & lắp đặt" value={method === "pickup" ? "Không có" : "Báo khi xác nhận"} />
+            <Row label="Giao hàng" value={method === "pickup" ? "Không có" : site.freeShipping ? "Miễn phí" : "Báo khi xác nhận"} />
             <div className="flex items-baseline justify-between border-t border-line pt-3.5">
               <dt className="font-bold">Tổng cộng</dt>
               <dd className="text-[26px] font-extrabold text-action tabular-nums">{priced ? formatVnd(priced.total) : "…"}</dd>
             </div>
           </dl>
+          <p className="-mt-2 text-[13px] text-body">{vatText}</p>
           {priced && error && (
             <p role="alert" className="rounded-lg bg-action-100 p-3 text-sm font-medium text-action-700">{error}</p>
           )}
@@ -283,7 +284,7 @@ export function Checkout() {
       <BottomBar>
         <div className="flex items-center justify-between gap-3">
           <span className="flex flex-col">
-            <span className="text-xs text-body">Tổng cộng</span>
+            <span className="text-xs text-body">Tổng cộng{!site.priceIncludesVat && " (chưa VAT)"}</span>
             <b className="text-xl font-extrabold text-action tabular-nums">{priced ? formatVnd(priced.total) : "…"}</b>
           </span>
           <button form={FORM_ID} disabled={busy} className="btn h-11 flex-1 btn-primary text-base disabled:opacity-60 md:max-w-[320px]">
@@ -353,6 +354,8 @@ function Confirmed({ confirmation: { code, total, payment } }: { confirmation: C
           Mã đơn <b className="text-lg text-ink">{code}</b>
           <br />
           Tổng cộng <b className="text-ink">{formatVnd(total)}</b>
+          <br />
+          <span className="text-[13px]">{vatText}</span>
         </p>
         <p className="text-[15px] leading-6 text-body">Nhân viên sẽ gọi xác nhận trước khi giao.</p>
         {bank && qr && (

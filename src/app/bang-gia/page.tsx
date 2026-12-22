@@ -3,6 +3,7 @@ import Link from "next/link";
 import { IconArt } from "@/components/layout/page-hero";
 import { SimplePage } from "@/components/layout/simple-page";
 import { JsonLd } from "@/components/ui/json-ld";
+import { shippingText, vatText } from "@/content/site";
 import { formatInputRange, formatVnd } from "@/lib/format";
 import { groupPriceList } from "@/lib/price-list";
 import { priceListSchema } from "@/lib/structured-data";
@@ -27,7 +28,7 @@ export default async function PriceListPage() {
       title="Bảng giá ổn áp LIOA"
       href="/bang-gia"
       art={<IconArt name="tag" />}
-      intro="Giá từng máy mới đang có hàng, tính bằng đồng Việt Nam. Nhân viên xác nhận lại giá và phí giao khi chốt đơn."
+      intro={`Giá từng máy mới đang có hàng, tính bằng đồng Việt Nam. ${vatText}. ${shippingText}.`}
     >
       {groups.length === 0 && (
         <p className="rounded-[18px] border border-line bg-white p-6 text-body">Bảng giá đang cập nhật. Gọi hotline để hỏi giá.</p>

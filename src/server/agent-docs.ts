@@ -2,7 +2,7 @@ import "server-only";
 import { categories } from "@/content/categories";
 import { policies } from "@/content/policies";
 import { articles } from "@/content/articles";
-import { site, storeAddress } from "@/content/site";
+import { shippingText, site, storeAddress, vatText } from "@/content/site";
 import { conditions } from "@/lib/conditions";
 import { formatVnd } from "@/lib/format";
 import type { ListingItem, Product } from "@/lib/types";
@@ -68,7 +68,7 @@ export async function siteMarkdown() {
     "",
     `> ${site.description}`,
     "",
-    `${site.legalName}. Hotline ${site.hotline.display} hoặc ${site.hotline2.display}, Zalo ${site.zaloUrl}. Giá bằng VND; liên hệ để có giá dự án.`,
+    `${site.legalName}. Hotline ${site.hotline.display} hoặc ${site.hotline2.display}, Zalo ${site.zaloUrl}. Giá bằng VND. ${vatText}. ${shippingText}. Liên hệ để có giá dự án.`,
     "",
     "## Cửa hàng",
     ...site.stores.map((s) => `- ${site.name} ${s.name}: ${storeAddress(s)}`),
