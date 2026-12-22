@@ -174,6 +174,11 @@ describe.skipIf(!url)("MySQL", async () => {
     await admin.updateProductContent(slug, content);
     expect(await catalog.getProduct(slug)).toMatchObject(content);
 
+    // Sửa riêng phần chữ qua API nội dung: trường không gửi giữ nguyên
+    const body = [{ type: "paragraph" as const, text: "Đoạn mới" }];
+    await admin.updateProductMedia(slug, { headline: "Tiêu đề mới", body });
+    expect(await catalog.getProduct(slug)).toMatchObject({ ...content, headline: "Tiêu đề mới", body });
+
     await admin.setProductPublished(slug, false);
     expect(await catalog.getProduct(slug)).toBeNull();
     expect((await admin.getProductForEdit(slug))?.published).toBe(false);

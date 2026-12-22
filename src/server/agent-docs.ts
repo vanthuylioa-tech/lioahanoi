@@ -1,6 +1,7 @@
 import "server-only";
 import { categories } from "@/content/categories";
 import { policies } from "@/content/policies";
+import { articles } from "@/content/articles";
 import { site, storeAddress } from "@/content/site";
 import { conditions } from "@/lib/conditions";
 import { formatVnd } from "@/lib/format";
@@ -15,6 +16,7 @@ export const MCP_PATH = "/api/mcp";
 const pages: [string, string, string][] = [
   ["Giới thiệu", "/gioi-thieu", "doanh nghiệp, cam kết hàng chính hãng"],
   ["Cửa hàng & liên hệ", "/cua-hang", "địa chỉ 3 cửa hàng ở Hà Nội, hotline, Zalo, bản đồ"],
+  ["Bảng giá", "/bang-gia", "giá mọi máy đang có hàng"],
   ["Hướng dẫn chọn công suất", "/chon-cong-suat", "tính kVA theo thiết bị trong nhà, xưởng"],
   ["Báo giá", "/bao-gia", "gửi yêu cầu báo giá máy 3 pha, đơn hàng dự án"],
   ["Sửa chữa ổn áp", "/sua-chua-on-ap", "dịch vụ sửa ổn áp tại cửa hàng và tận nơi"],
@@ -76,6 +78,9 @@ export async function siteMarkdown() {
     "",
     "## Trang chính",
     ...pages.map(([label, path, note]) => link(label, path, note)),
+    "",
+    "## Bài tư vấn",
+    ...articles.map((a) => link(a.title, `/tu-van/${a.slug}`, a.description)),
     "",
     "## Chính sách",
     ...policies.map((p) => link(p.title, `/chinh-sach/${p.slug}`)),

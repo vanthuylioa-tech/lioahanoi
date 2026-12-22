@@ -10,6 +10,8 @@ export const categoryIcons: Record<string, IconName> = {
 };
 
 export const supportLinks = [
+  { label: "Bảng giá", href: "/bang-gia" },
+  { label: "Tư vấn chọn máy", href: "/tu-van" },
   { label: "Hướng dẫn chọn công suất", href: "/chon-cong-suat" },
   { label: "Chính sách bảo hành", href: "/chinh-sach/bao-hanh" },
   { label: "Giao hàng & lắp đặt", href: "/chinh-sach/giao-hang-lap-dat" },

@@ -1,4 +1,4 @@
-import { shippingText, site, warrantyText } from "./site";
+import { manufacturerWarranty, shippingText, site, warrantyText } from "./site";
 
 /** Nội dung khung, cần chủ cửa hàng đọc lại trước khi chạy chính thức. */
 export interface Policy {
@@ -15,15 +15,29 @@ export const policies: Policy[] = [
       {
         heading: "Thời hạn",
         body: [
-          site.warrantyMonths
-            ? `${warrantyText}, tính từ ngày giao máy.`
-            : "Thời hạn bảo hành của từng máy được báo trước khi đặt và ghi trên phiếu giao.",
+          ...(site.warrantyMonths
+            ? [`${warrantyText}, tính từ ngày giao máy.`]
+            : [
+                "Máy LIOA mới được bảo hành theo chính sách của hãng, áp dụng từ 01/07/2024 trên toàn quốc.",
+                manufacturerWarranty.stabilizer,
+                manufacturerWarranty.exchange,
+                "Nhân viên xem tem ngày sản xuất, báo hạn bảo hành của đúng máy trước khi bạn đặt và ghi trên phiếu giao. Biến áp, ổ cắm và máy hãng khác có hạn riêng, cũng được báo trước.",
+              ]),
           ...(site.exchangeDays ? [`Đổi máy trong ${site.exchangeDays} ngày đầu nếu lỗi kỹ thuật do máy.`] : []),
         ],
       },
       {
+        heading: "Bảo hành tại nhà",
+        body: [
+          "Ổn áp từ 30kVA trở lên được hãng sửa chữa tại nơi lắp máy: trong 24 giờ ở Hà Nội, TP.HCM, Đà Nẵng và trong 48 giờ ở các tỉnh còn lại.",
+        ],
+      },
+      {
         heading: "Không thuộc bảo hành",
-        body: ["Hỏng do đấu sai điện, quá tải, ngập nước, cháy nổ, hoặc máy đã bị tự ý tháo sửa."],
+        body: [
+          "Hỏng do đấu sai điện, quá tải, ngập nước, cháy nổ, hoặc máy đã bị tự ý tháo sửa.",
+          "Mất tem niêm phong, tem ngày sản xuất hoặc số seri. Đừng bóc các tem này trong suốt thời gian dùng máy.",
+        ],
       },
       {
         heading: "Cách yêu cầu bảo hành",

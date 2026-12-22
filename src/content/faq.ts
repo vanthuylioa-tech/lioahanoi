@@ -1,4 +1,4 @@
-import { site } from "./site";
+import { manufacturerWarranty, site } from "./site";
 
 export interface Faq {
   question: string;
@@ -21,7 +21,7 @@ export const homeFaq: Faq[] = [
     question: "Máy mới được bảo hành thế nào?",
     answer: site.warrantyMonths
       ? `Máy được bảo hành ${site.warrantyMonths} tháng tại cửa hàng.`
-      : "Thời hạn bảo hành ghi trên phiếu bảo hành đi kèm từng máy và được báo trước khi bạn đặt.",
+      : `Máy LIOA mới bảo hành theo chính sách của hãng. ${manufacturerWarranty.stabilizer} ${manufacturerWarranty.exchange} Nhân viên xem tem ngày sản xuất và báo hạn của đúng máy trước khi bạn đặt.`,
   },
   { question: "Có giao hàng đi tỉnh không?", answer: shipping },
   {

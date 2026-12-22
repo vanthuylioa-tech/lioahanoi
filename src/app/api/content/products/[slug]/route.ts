@@ -17,7 +17,7 @@ export async function GET(request: Request, { params }: Params) {
 
 /**
  * PATCH /api/content/products/<slug> — lưu vào MySQL hồ sơ 3D (look), ảnh 3D (stillImage),
- * video giới thiệu (introVideo), ảnh từng loại máy theo SKU (variantImages).
+ * video giới thiệu (introVideo), ảnh từng loại máy theo SKU (variantImages), phần chữ (headline, description, body).
  * File đã tải lên trước qua PUT /api/content/media.
  */
 export async function PATCH(request: Request, { params }: Params) {

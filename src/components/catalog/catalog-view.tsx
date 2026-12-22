@@ -19,6 +19,7 @@ import {
   type SortId,
 } from "@/lib/filters";
 import { formatKva } from "@/lib/format";
+import { nextSizeUp } from "@/lib/listing";
 import type { ListingItem } from "@/lib/types";
 import { FilterPanel } from "./filter-panel";
 
@@ -46,6 +47,8 @@ export function CatalogView({ items }: { items: ListingItem[] }) {
 
   const facets = useMemo(() => getFacets(items, conditionIds), [items]);
   const visible = useMemo(() => applyFilters(items, filters), [items, filters]);
+  // Web chưa có đúng cỡ đang lọc: gợi ý cỡ lớn hơn gần nhất
+  const larger = visible.length === 0 && filters.kva !== null ? nextSizeUp(items, filters.kva) : [];
   const pageCount = Math.ceil(visible.length / PAGE_SIZE);
   const activeCount = countActiveFilters(filters);
 
@@ -166,6 +169,16 @@ export function CatalogView({ items }: { items: ListingItem[] }) {
               <button type="button" onClick={reset} className="btn h-11 btn-outline text-sm">
                 Xoá bộ lọc
               </button>
+              {larger[0]?.kva && (
+                <div className="mt-2 flex w-full flex-col gap-3">
+                  <b className="text-[15px]">Cỡ lớn hơn gần nhất đang có: {formatKva(larger[0].kva)}</b>
+                  <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-4">
+                    {larger.map((item) => (
+                      <ProductCard key={item.sku} item={item} />
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div data-reveal="items" className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-4">

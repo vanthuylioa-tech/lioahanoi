@@ -24,8 +24,8 @@ const faq = (list: { question: string; answer: string }[], question: string) => 
   return found.answer;
 };
 
-/** Web này chưa có trang bảng giá chung nên dẫn vào hai danh mục chính */
 const priceLinks = [
+  { label: "Bảng giá tất cả máy", href: "/bang-gia" },
   { label: "Giá ổn áp 1 pha", href: "/on-ap-lioa-1-pha" },
   { label: "Giá ổn áp 3 pha", href: "/on-ap-3-pha-kho" },
 ];

@@ -21,6 +21,7 @@ npm run dev        # http://localhost:4310
 | `TEST_DATABASE_URL=mysql://… npx vitest run src/server/repositories` | Test MySQL (xoá sạch database đó, chỉ dùng database thử) |
 | `npm run media -- <slug> …` | Dựng ảnh 3D và video giới thiệu cho vài máy (cần Chrome và `CONTENT_API_URL`, `CONTENT_API_KEY` trong `.env.local`): đọc máy qua API, tải file lên thư mục ảnh của web, đường dẫn lưu MySQL. Dựng lại thì bản cũ bị thay |
 | `npm run migrate:wp -- --thu` | Chạy thử chuyển sản phẩm từ WordPress cũ, xem phần dưới |
+| `npm run don:mo-ta` | Xem trước việc dọn bài mô tả chuyển từ web cũ (địa chỉ cũ, giá, bảo hành chép trong bài), không sửa gì. Thêm `-- --ghi` để ghi thật; bản cũ lưu ở `.data/don-mo-ta/` |
 | `npm run typecheck`, `npm run lint` | Kiểm tra kiểu và lint |
 
 ## Sửa nội dung ở đâu
@@ -35,7 +36,8 @@ npm run dev        # http://localhost:4310
 | Landing quảng cáo `/lp/<keyword>` | `src/content/landings.ts` |
 | Câu trả lời soạn sẵn của trợ lý tư vấn | `src/content/assistant.ts` |
 | Câu hỏi thường gặp, chính sách | `src/content/faq.ts`, `src/content/policies.ts` |
-| Chuyển hướng URL cũ của WordPress (`/?product=…`) | `src/content/redirects.ts` |
+| Bài tư vấn `/tu-van/…` | `src/content/articles.ts` |
+| Chuyển hướng URL cũ của WordPress (`/?product=…`) và bài `.html` của web đời trước | `src/content/redirects.ts` |
 
 Trong `site.ts`, mục nào đang là `null` thì giao diện tự ẩn hoặc dùng câu trung tính. Điền vào là hiện.
 

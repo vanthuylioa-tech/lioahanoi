@@ -1,4 +1,5 @@
-import { oldCategoryTarget, oldProducts } from "@/content/redirects";
+import { categories } from "@/content/categories";
+import { oldCategoryTarget, oldPageTarget, oldProducts } from "@/content/redirects";
 
 /** Slug sạch: bỏ emoji, dấu, chữ hoa; chỉ giữ a-z0-9- (giống scripts/wordpress/map.ts) */
 export function cleanSlug(raw: string) {
@@ -35,7 +36,7 @@ export function resolveOldUrl(pathname: string, search = ""): string | null {
     const params = new URLSearchParams(search);
     const product = cleanSlug(params.get("product") ?? "");
     if (product) return productTarget(product);
-    const category = cleanSlug(params.get("product_cat") ?? "");
+    const category = cleanSlug((params.get("product_cat") ?? "").replace(/(\d)[.,](\d)/g, "$1-$2"));
     if (category) return oldCategoryTarget(category);
     if (params.has("page_id") || params.has("p") || params.has("post_type")) return "/";
     return segments.length ? "/" : null;
@@ -50,6 +51,18 @@ export function resolveOldUrl(pathname: string, search = ""): string | null {
   }
   if (segments[0] === "product-category" || segments[0] === "danh-muc-san-pham") {
     return last ? oldCategoryTarget(last) : "/";
+  }
+
+  // Web đời trước WordPress: /on-ap-lioa-10kva.html, /lioa-chinh-hang-.html/bang-gia.html
+  const file = segments.at(-1) ?? "";
+  if (/\.html?$/i.test(file)) return oldPageTarget(cleanSlug(file.replace(/\.html?$/i, "").replace(/(\d)[.,](\d)/g, "$1-$2")));
+  // …và vài bài không có đuôi .html
+  if (
+    segments.length === 1 &&
+    (last === "lien-he" || /^((gia-)?(on-ap|bien-ap|lioa)-|tu-van-)/.test(last)) &&
+    !categories.some((c) => c.slug === last)
+  ) {
+    return oldPageTarget(last);
   }
   return null;
 }

@@ -12,6 +12,8 @@ export interface Store {
   shortAddress: string;
   street: string;
   district: string;
+  /** Link hồ sơ cửa hàng trên Google Maps; chưa có thì web tìm theo địa chỉ */
+  mapUrl?: string;
 }
 
 export interface GoogleReviews {
@@ -39,8 +41,8 @@ export const site = {
   /** Web máy cũ cùng cửa hàng: link mồi cho khách muốn mua rẻ hơn */
   usedSite: { name: "LIOA Cũ", url: "https://lioacu.com" },
 
-  taxCode: null as string | null,
-  facebookUrl: null as string | null,
+  taxCode: "0106750669" as string | null,
+  facebookUrl: "https://www.facebook.com/lioanhatlinh332" as string | null,
 
   /** Bảo hành bao nhiêu tháng */
   warrantyMonths: null as number | null,
@@ -86,6 +88,7 @@ export const site = {
       shortAddress: "B1.1 LK05-03, KĐT Thanh Hà",
       street: "B1.1 LK05-03, KĐT Thanh Hà",
       district: "Hà Đông",
+      mapUrl: "https://www.google.com/maps?cid=8131222100312760700",
     },
   ] satisfies Store[] as Store[],
 };
@@ -95,12 +98,23 @@ export function storeAddress(store: Store) {
 }
 
 export function storeDirectionsUrl(store: Store) {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(storeAddress(store))}`;
+  return store.mapUrl ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(storeAddress(store))}`;
 }
 
 export const warrantyText = site.warrantyMonths
   ? `Bảo hành ${site.warrantyMonths} tháng tại cửa hàng`
-  : "Bảo hành tại cửa hàng";
+  : "Bảo hành chính hãng";
+
+/**
+ * Hạn bảo hành của hãng cho máy LIOA mới (lioa.com.vn/chinh-sach-bao-hanh, áp dụng từ 01/07/2024).
+ * Hãng đổi chính sách thì sửa ở đây.
+ */
+export const manufacturerWarranty = {
+  url: "https://lioa.com.vn/chinh-sach-bao-hanh",
+  stabilizer: "Ổn áp LIOA được sửa chữa miễn phí 3 năm kể từ ngày mua hoặc 4 năm kể từ ngày sản xuất.",
+  exchange:
+    "Ổn áp 1 pha từ 10kVA trở xuống còn được đổi máy mới trong 6 tháng kể từ ngày mua hoặc 12 tháng kể từ ngày sản xuất nếu lỗi do hãng.",
+};
 
 export const shippingText = site.innerCityShipping
   ? `Giao & lắp đặt nội thành Hà Nội: ${site.innerCityShipping}`

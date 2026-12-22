@@ -561,6 +561,11 @@ export const mysqlRepositories: Repositories = {
     updateProductMedia: (slug, u) =>
       transaction(async (conn) => {
         const id = await productId(conn, slug);
+        const text = { headline: u.headline, description: u.description, body: u.body && json(u.body) };
+        for (const [column, value] of Object.entries(text)) {
+          if (value === undefined) continue;
+          await conn.execute(`UPDATE products SET ${column} = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?`, [value, id]);
+        }
         if (u.look !== undefined) {
           await conn.execute("UPDATE products SET look = ? WHERE id = ?", [u.look ? json(u.look) : null, id]);
         }

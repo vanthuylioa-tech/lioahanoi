@@ -7,7 +7,7 @@ export interface Category {
   description: string;
   /** Danh mục ảo: gom máy có cờ thanh lý từ mọi danh mục */
   clearanceOnly?: boolean;
-  guide?: { title: string; body: string[] };
+  guide?: { title: string; body: string[]; articles?: string[] };
 }
 
 export const categories: Category[] = [
@@ -22,6 +22,7 @@ export const categories: Category[] = [
         "Ổn áp LIOA 1 pha có 3 dòng chính: SH chịu điện vào từ 150V, DRI từ 90V và DRII từ 50V. Nhà ở nội thành điện ổn định chọn SH là đủ; ngoại thành, cuối nguồn điện yếu nên chọn DRI hoặc DRII. Công suất nên bằng tổng công suất thiết bị dùng cùng lúc nhân 1,5.",
         "Thiết bị có động cơ như điều hoà, máy bơm, tủ đông cần dòng khởi động lớn hơn lúc chạy ổn định, nên nhân 2–3 thay vì 1,5. Nếu chưa chắc, gửi danh sách thiết bị qua Zalo để kỹ thuật viên tính giúp.",
       ],
+      articles: ["chon-cong-suat-on-ap-cho-gia-dinh", "on-ap-lioa-sh-dri-drii-khac-nhau"],
     },
   },
   {

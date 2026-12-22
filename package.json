@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "media": "node --env-file-if-exists=.env.local scripts/media/run.mjs",
+    "don:mo-ta": "tsx --env-file-if-exists=.env.local scripts/don-mo-ta.ts",
     "migrate:wp": "tsx --env-file-if-exists=.env.local scripts/migrate-wordpress.ts"
   },
   "dependencies": {

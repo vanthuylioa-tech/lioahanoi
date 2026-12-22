@@ -1,4 +1,5 @@
-import { site, storeAddress } from "@/content/site";
+import type { Article } from "@/content/articles";
+import { site, storeDirectionsUrl } from "@/content/site";
 import { conditions } from "./conditions";
 import { variantHref } from "./listing";
 import { videosOf } from "./product-media";
@@ -19,6 +20,57 @@ export function breadcrumbSchema(items: { name: string; href: string }[]) {
   };
 }
 
+/** Danh sách máy kèm giá (Offer) cho trang bảng giá */
+export function priceListSchema(items: ListingItem[], name: string, url: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "OfferCatalog",
+    name,
+    url: abs(url),
+    numberOfItems: items.length,
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "Product",
+        name: item.name,
+        sku: item.sku,
+        mpn: item.model,
+        brand: { "@type": "Brand", name: item.brand },
+        url: abs(item.href),
+        ...(item.image && { image: abs(item.image.src) }),
+        offers: {
+          "@type": "Offer",
+          price: item.price,
+          priceCurrency: "VND",
+          itemCondition: conditions[item.condition].schema,
+          availability: item.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+          url: abs(item.href),
+          seller: { "@id": organizationId() },
+        },
+      },
+    })),
+  };
+}
+
+export function articleSchema(article: Article) {
+  const url = abs(`/tu-van/${article.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${url}#article`,
+    headline: article.title,
+    description: article.description,
+    url,
+    inLanguage: "vi-VN",
+    datePublished: article.date,
+    dateModified: article.date,
+    image: abs("/icon.png"),
+    author: { "@type": "Organization", "@id": organizationId(), name: site.name, url: abs("/") },
+    publisher: { "@type": "Organization", "@id": organizationId(), name: site.name, url: abs("/") },
+  };
+}
+
 export function localBusinessSchema() {
   return {
     "@context": "https://schema.org",
@@ -36,7 +88,7 @@ export function localBusinessSchema() {
         addressRegion: "Hà Nội",
         addressCountry: "VN",
       },
-      hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(storeAddress(store))}`,
+      hasMap: storeDirectionsUrl(store),
     })),
   };
 }
@@ -122,6 +174,7 @@ export function organizationSchema() {
     "@id": organizationId(),
     name: site.name,
     legalName: site.legalName,
+    ...(site.taxCode && { taxID: site.taxCode }),
     description: site.description,
     url: abs("/"),
     logo: abs("/icon.png"),

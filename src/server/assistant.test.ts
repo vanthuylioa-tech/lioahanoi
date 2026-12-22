@@ -164,7 +164,7 @@ describe("web chỉ bán máy mới", () => {
     expect((await ask("đang dùng máy cũ, nhà 2 điều hoà 1 tủ lạnh")).text).toContain("Tính cho");
   });
   it("mọi link trong câu soạn sẵn trỏ tới trang có thật hoặc lioacu.com", () => {
-    const pages = ["/cua-hang", "/thu-mua-may-cu", "/sua-chua-on-ap", "/chon-cong-suat", ...categories.map((c) => `/${c.slug}`), ...policies.map((p) => `/chinh-sach/${p.slug}`)];
+    const pages = ["/bang-gia", "/cua-hang", "/thu-mua-may-cu", "/sua-chua-on-ap", "/chon-cong-suat", ...categories.map((c) => `/${c.slug}`), ...policies.map((p) => `/chinh-sach/${p.slug}`)];
     for (const { href } of preparedAnswers.flatMap((a) => a.links ?? [])) {
       expect(pages.includes(href) || href.startsWith(site.usedSite.url), href).toBe(true);
     }

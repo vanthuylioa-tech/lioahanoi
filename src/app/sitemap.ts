@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { articles } from "@/content/articles";
 import { categories } from "@/content/categories";
 import { policies } from "@/content/policies";
 import { site } from "@/content/site";
@@ -15,19 +16,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "",
     ...filled.flatMap((c) => (c ? [`/${c.slug}`] : [])),
     ...products.map((p) => `/san-pham/${p.slug}`),
+    "/bang-gia",
     "/cua-hang",
     "/chon-cong-suat",
     "/sua-chua-on-ap",
     "/thu-mua-may-cu",
     "/bao-gia",
     "/gioi-thieu",
+    "/tu-van",
+    ...articles.map((a) => `/tu-van/${a.slug}`),
     ...policies.map((p) => `/chinh-sach/${p.slug}`),
   ];
-  // Trang sản phẩm: lần sửa cuối của sản phẩm; trang khác hiện danh sách máy nên lấy lần sửa mới nhất
-  const productDates = new Map(products.map((p) => [`/san-pham/${p.slug}`, p.updatedAt]));
+  // Trang sản phẩm, bài tư vấn: lần sửa cuối của chính nó; trang khác hiện danh sách máy nên lấy lần sửa mới nhất
+  const ownDates = new Map<string, string | undefined>([
+    ...products.map((p) => [`/san-pham/${p.slug}`, p.updatedAt] as const),
+    ...articles.map((a) => [`/tu-van/${a.slug}`, a.date] as const),
+  ]);
   const latest = products.map((p) => p.updatedAt).filter(Boolean).sort().at(-1);
   return paths.map((path) => {
-    const lastModified = productDates.get(path) ?? latest;
+    const lastModified = ownDates.get(path) ?? latest;
     return { url: `${site.url}${path}`, ...(lastModified && { lastModified }) };
   });
 }

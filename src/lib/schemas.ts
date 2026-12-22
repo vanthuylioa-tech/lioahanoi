@@ -224,6 +224,9 @@ export const lookSchema = z
 
 export const productMediaSchema = z
   .object({
+    headline: text(255).min(10).optional(),
+    description: text(3000).optional(),
+    body: z.array(contentBlock).max(200).optional(),
     look: lookSchema.nullable().optional(),
     stillImage: z
       .string()
@@ -253,6 +256,6 @@ export const productMediaSchema = z
       .optional(),
   })
   .refine(
-    (v) => v.look !== undefined || v.stillImage !== undefined || v.introVideo || v.variantImages,
+    (v) => Object.values(v).some((field) => field !== undefined),
     "Không có gì để lưu",
   );

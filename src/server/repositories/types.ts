@@ -71,6 +71,9 @@ export interface ProductContentUpdate {
 }
 
 export interface ProductMediaUpdate {
+  headline?: string;
+  description?: string;
+  body?: ContentBlock[];
   look?: Look | null;
   stillImage?: string | null;
   /** Thay video giới thiệu cũ (nếu có), đặt sau các video quay máy thật */

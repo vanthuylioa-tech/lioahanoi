@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { articles } from "@/content/articles";
 import { categories } from "@/content/categories";
 import { getLanding, pickLandingItems, usedLandingPath, usedLandingUrl } from "@/content/landings";
 import { oldCategories, oldProducts } from "@/content/redirects";
@@ -6,7 +7,7 @@ import { seedProducts } from "@/test/sample-products";
 import { recommendCapacity } from "./capacity";
 import { applyFilters, emptyFilters, parseFilters, writeFilters } from "./filters";
 import { formatShortVnd, formatVnd } from "./format";
-import { toListing } from "./listing";
+import { nextSizeUp, toListing } from "./listing";
 import { buildMerchantFeed } from "./merchant-feed";
 import { normalizePhone, toE164 } from "./phone";
 import { resolveOldUrl } from "./redirects";
@@ -79,6 +80,39 @@ describe("chuyển hướng URL cũ", () => {
     expect(resolveOldUrl("/san-pham/%e2%9a%a1-on-ap-3-pha-sh3-30kva-giao-ngay-%e2%9a%a1/")).toBe(
       "/san-pham/on-ap-3-pha-sh3-30kva-giao-ngay",
     );
+  });
+  it("danh mục cũ ghi công suất có dấu chấm", () =>
+    expect(resolveOldUrl("/", "?product_cat=lioa-7.5kva")).toBe("/on-ap-lioa-1-pha?kva=7.5"));
+  it.each([
+    ["/on-ap-lioa-10kva-cu.html", "https://lioacu.com/on-ap-lioa-1-pha?kva=10"],
+    ["/thanh-ly-lioa-7-5-kva-bao-hanh-2-nam.html", "https://lioacu.com/on-ap-lioa-1-pha?kva=7.5"],
+    ["/lioa-10kva-gia-lioa-10kva.html", "/on-ap-lioa-1-pha?kva=10"],
+    ["/on-ap-lioa-30-kva-sh-30000.html", "/on-ap-lioa-1-pha?kva=30"],
+    ["/on-ap-0-5-kva-dri-500.html", "/on-ap-lioa-1-pha?kva=0.5"],
+    ["/on-ap-lioa-7kva.html", "/on-ap-lioa-1-pha?kva=7.5"],
+    ["/on-ap-lioa-3-pha-kho-sh3-400k-3.html", "/on-ap-3-pha-kho?kva=400"],
+    ["/mua-on-ap-lioa-100kva-tai-kcn-yen-phong-bac-ninh.html", "/on-ap-3-pha-kho?kva=100"],
+    ["/on-ap-ngam-dau-d-600.html", "/on-ap-3-pha-ngam-dau"],
+    ["/bien-ap-lioa-6-3kva-doi-nguon-ha-ap-cach-ly-3-pha.html", "/bien-ap-ha-ap-3-pha"],
+    ["/mua-on-ap-cho-gia-dinh.html", "/tu-van/chon-cong-suat-on-ap-cho-gia-dinh"],
+    ["/sua-lioa-tai-ha-noi.html", "/sua-chua-on-ap"],
+    ["/bao-hanh-sua-chua-tan-nha-on-ap-bien-ap-lioa.html", "/chinh-sach/bao-hanh"],
+    ["/bang-gia-on-ap-lioa-moi-nhat-2018.html", "/bang-gia"],
+    ["/lioa-chinh-hang-.html/bang-gia.html", "/bang-gia"],
+    ["/dia-chi-dai-ly-ban-lioa-tai-thua-thien-hue.html", "/cua-hang"],
+    ["/doi-lioa-cu-lay-lioa-moi.html", "/thu-mua-may-cu"],
+    ["/gia-on-ap-lioa-10kva", "/on-ap-lioa-1-pha?kva=10"],
+    ["/lien-he", "/cua-hang"],
+    ["/google1234abcd.html", null],
+    ["/khong-lien-quan.html", null],
+  ])("bài cũ %s", (path, target) => expect(resolveOldUrl(path)).toBe(target));
+  it("bài cũ chỉ chuyển tới trang có thật", () => {
+    for (const slug of ["phan-biet-on-ap", "su-dung-lioa", "bien-ap-la-gi", "chon-on-ap", "lioa-the-he-moi-khac"]) {
+      const target = resolveOldUrl(`/${slug}.html`)!;
+      expect(articles.map((a) => `/tu-van/${a.slug}`)).toContain(target);
+    }
+    for (const c of categories) expect(resolveOldUrl(`/${c.slug}`)).toBeNull();
+    for (const path of ["/tu-van", "/bang-gia", "/bao-gia", "/cua-hang"]) expect(resolveOldUrl(path)).toBeNull();
   });
   it("không đụng trang mới, quảng cáo, URL lạ, URL mã hoá sai", () => {
     for (const p of seedProducts) expect(resolveOldUrl(`/san-pham/${p.slug}`)).toBeNull();
@@ -194,4 +228,16 @@ describe("trang quảng cáo", () => {
     expect(usedLandingUrl("/lp/on-ap-lioa-1-pha", new URLSearchParams())).toBeNull();
     expect(usedLandingUrl("/on-ap-cu", new URLSearchParams())).toBeNull();
   });
+});
+
+it("chưa có đúng cỡ thì gợi ý cỡ lớn hơn gần nhất, không gợi ý cỡ nhỏ hơn", () => {
+  const sizes = nextSizeUp(items, 5.5).map((i) => i.kva);
+  expect(new Set(sizes).size).toBe(1);
+  expect(sizes[0]).toBeGreaterThan(5.5);
+  expect(nextSizeUp(items, 100_000)).toEqual([]);
+});
+
+it("bài tư vấn: link trỏ đúng trang, slug không trùng", () => {
+  expect(new Set(articles.map((a) => a.slug)).size).toBe(articles.length);
+  for (const slug of categories.flatMap((c) => c.guide?.articles ?? [])) expect(articles.map((a) => a.slug)).toContain(slug);
 });

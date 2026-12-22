@@ -8,6 +8,7 @@ import { ShopShell } from "@/components/layout/shop-shell";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
 import { SectionTitle } from "@/components/ui/section-title";
+import { getArticle } from "@/content/articles";
 import { getCategory } from "@/content/categories";
 import { usedSiteUrl } from "@/content/site";
 import { getCategoryListing } from "@/server/catalog";
@@ -73,6 +74,16 @@ export default async function CategoryPage({ params }: Props) {
                   {text}
                 </p>
               ))}
+              {category.guide.articles?.map((slug) => {
+                const article = getArticle(slug);
+                return (
+                  article && (
+                    <Link key={slug} href={`/tu-van/${slug}`} className="text-[15px] font-semibold">
+                      {article.title}
+                    </Link>
+                  )
+                );
+              })}
             </div>
             <div className="flex flex-col items-start justify-center gap-3 rounded-2xl bg-volt-50 p-5 text-volt-800">
               <Icon name="pulse" size={30} />
