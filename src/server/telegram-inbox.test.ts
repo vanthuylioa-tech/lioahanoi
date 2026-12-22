@@ -39,7 +39,7 @@ vi.mock("./telegram", () => ({
   reactTo: async () => {},
 }));
 
-const { handleTelegramUpdate } = await import("./telegram-inbox");
+const { handleTelegramUpdate, isPriceOnly } = await import("./telegram-inbox");
 
 let nextId = 1;
 function send(fields: Record<string, unknown>, { chat = -100, user = 7 } = {}) {
@@ -85,6 +85,26 @@ describe("nhóm Telegram viết bài", () => {
     await send({ text: "Ổn áp 3 pha 30kVA" }, { user: 8 });
     expect(posts).toHaveLength(2);
     expect(posts.map((p) => p.items.length)).toEqual([3, 2]);
+  });
+
+  it("giá gửi riêng dưới ảnh là của máy phía trên, ảnh sau đó là máy mới", async () => {
+    // Loạt tin thật của nhóm lioacu ngày 22/12/2026
+    await send({ ...photo, caption: "THANH LÝ ỔN ÁP LiOA 1 PHA 30KVA, mã DRI-30000" });
+    await send({ text: "Giá 15 triệu" });
+    await send(photo);
+    await send({ text: "THANH LÝ ỔN ÁP LiOA 1 PHA 15KVA. Giá bán : 8,500" });
+    await send({ ...photo, caption: "Lioa 3pha 30kva hàng đã qua sử dụng.\nGiá 12,500. Bảo hành 36 tháng" });
+    await send({ ...photo, media_group_id: "C", caption: "Lioa 3pha 30kva. Hàng siêu lướt. Giá 15 triệu" });
+    await send({ ...photo, media_group_id: "C" });
+    expect(posts.map((p) => p.items.filter((i) => i.media).length)).toEqual([1, 1, 1, 2]);
+    expect(posts[0].items.map((i) => i.text)).toContain("Giá 15 triệu");
+    expect(posts[1].items.map((i) => i.text).join()).toContain("8,500");
+    expect(posts[2].items.map((i) => i.text).join()).toContain("12,500");
+  });
+
+  it("nhận ra tin chỉ có giá", () => {
+    for (const t of ["Giá 15 triệu", "giá bán: 8,500", "8tr5", "12.500.000đ", "Giá 15 triệu nhé ạ"]) expect(isPriceOnly(t), t).toBe(true);
+    for (const t of ["SH 20kVA siêu lướt", "Lioa 3pha 30kva giá 15 triệu", "DRI 10000", "10kva", "ok", "Máy 1"]) expect(isPriceOnly(t), t).toBe(false);
   });
 
   it("trả lời vào tin cũ thì bổ sung cho máy đó, sửa chú thích thì cập nhật", async () => {

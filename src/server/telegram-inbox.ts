@@ -10,6 +10,8 @@ import { downloadTelegramFile, inboxChatId, reactTo, sendTelegramMessage, TELEGR
  *  - Trả lời (reply) vào tin của máy nào thì bổ sung cho máy đó.
  *  - Trong 10 phút, cùng một người: ảnh không chú thích bổ sung cho máy vừa đăng;
  *    chữ trước rồi ảnh sau (hoặc ảnh trước rồi chữ sau) cũng gộp thành một máy.
+ *  - Chữ chỉ có giá ("Giá 15 triệu") gửi dưới ảnh là giá của máy ngay phía trên. Đã có ảnh, có chữ bên dưới
+ *    mà lại gửi ảnh mới thì là máy mới.
  *  - Tin có cả ảnh và chú thích, khi máy trước đã có đủ ảnh và chữ, là máy mới.
  * Ảnh, video tải về MEDIA_DIR ngay, vì link file Telegram chỉ sống khoảng một giờ.
  */
@@ -51,6 +53,17 @@ export function handleTelegramUpdate(update: TgUpdate) {
   const run = queue.then(() => processUpdate(update));
   queue = run.catch(() => {});
   return run;
+}
+
+/** "Giá 15 triệu", "8tr5", "12,500": chỉ có giá, không tả máy nào */
+export function isPriceOnly(text: string) {
+  const rest = text
+    .toLowerCase()
+    .normalize("NFC")
+    .replace(/\d+(?:[.,]\d+)*\s*(?:triệu|tr|củ|k|đ|₫|vnđ|vnd)?(?![\p{L}])\s*\d*/gu, " ")
+    .replace(/(?<!\p{L})(?:giá|bán|thanh lý|là|chỉ|còn|rưỡi|nhé|ạ)(?!\p{L})/gu, " ")
+    .replace(/[^\p{L}\p{N}]/gu, "");
+  return /\d/.test(text) && rest === "";
 }
 
 const messageText = (m: TgMessage) => (m.text ?? m.caption ?? "").trim() || null;
@@ -134,9 +147,12 @@ export async function pickPost(
   const recentHasText = recent.items.some((i) => i.text);
   const recentHasMedia = recent.items.some((i) => i.media);
   const hasMedia = Boolean(item.media);
+  const last = recent.items.at(-1);
+  if (hasMedia && !item.text && recentHasMedia && last && !last.media) return null; // máy trước đã có ảnh rồi chữ: ảnh này là máy mới
   if (hasMedia && !item.text) return recent; // ảnh gửi thêm, không chú thích
   if (hasMedia && !recentHasMedia) return recent; // chữ trước, ảnh sau
   if (!hasMedia && item.text && !recentHasText) return recent; // ảnh trước, chữ sau
+  if (!hasMedia && item.text && recentHasMedia && isPriceOnly(item.text)) return recent; // giá gửi riêng ngay dưới máy
   return null;
 }
 

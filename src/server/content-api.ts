@@ -33,6 +33,8 @@ export function inboxForApi(post: InboxPost) {
       .join("\n\n"),
     images: post.items.filter((i) => i.media?.kind === "image").map((i) => i.media!.src),
     videos: post.items.filter((i) => i.media?.kind === "video").map((i) => i.media!.src),
+    /** Từng tin nhắn theo thứ tự gửi: chữ nằm dưới ảnh nào là của máy đó, kể cả khi bị ghép sang tin bên cạnh */
+    messages: post.items.map((i) => ({ messageId: i.messageId, text: i.text, media: i.media?.src ?? null })),
     baseUrl: site.url,
   };
 }
