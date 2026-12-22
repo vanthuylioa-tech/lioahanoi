@@ -83,6 +83,7 @@ export const site = {
       shortAddress: "1031 Giải Phóng",
       street: "1031 Giải Phóng",
       district: "Hoàng Mai",
+      mapUrl: "https://www.google.com/maps?cid=2730759167280628897",
     },
     {
       id: "thanh-ha",
