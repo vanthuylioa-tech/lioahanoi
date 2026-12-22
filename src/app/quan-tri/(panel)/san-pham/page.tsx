@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/admin/action-form";
-import { imagesToLines } from "@/lib/content-text";
 import { conditions } from "@/lib/conditions";
 import { db } from "@/server/repositories";
 import { setPublishedAction, updateVariantAction } from "../../actions";
@@ -73,8 +72,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                     {p.variants.map((v) => (
                       <ActionForm key={v.sku} action={updateVariantAction} className="flex flex-wrap items-center gap-2">
                         <input type="hidden" name="sku" value={v.sku} />
-                        <input type="hidden" name="images" value={imagesToLines(v.images)} />
-                        <input type="hidden" name="alt" value={p.name} />
                         <input type="hidden" name="stockBefore" value={v.stock ?? ""} />
                         <span className="w-16 font-mono text-xs">{v.sku}</span>
                         <span className="w-24 text-xs">{conditions[v.condition].short}</span>

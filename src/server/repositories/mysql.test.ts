@@ -138,6 +138,14 @@ describe.skipIf(!url)("MySQL", async () => {
     await save(2_000_000, { from: 3, to: null });
     await save(2_000_000, { from: null, to: 1 });
     expect((await read()).stock).toBe(1);
+
+    // Không gửi ảnh thì giữ ảnh đang có; gửi danh sách trống là xoá hết ảnh
+    const images = [{ src: "/media/image/moi.webp", alt: "Ảnh mới" }];
+    await admin.updateVariant(sku, { price: 2_000_000, compareAtPrice: null, images });
+    await admin.updateVariant(sku, { price: 3_000_000, compareAtPrice: null });
+    expect(await read()).toMatchObject({ price: 3_000_000, stock: 1, images });
+    await admin.updateVariant(sku, { price: 3_000_000, compareAtPrice: null, images: [] });
+    expect((await read()).images).toEqual([]);
     await expect(admin.updateVariant("KHONG-CO", { price: 1, compareAtPrice: null, images: [] })).rejects.toThrow("Không có mã");
   });
 

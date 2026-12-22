@@ -88,12 +88,15 @@ export async function updateVariantAction(_: ActionState, form: FormData) {
     const sku = str(form, "sku");
     const stock = parseStock(str(form, "stock"));
     const stockBefore = parseStock(str(form, "stockBefore"));
+    const images = linesToImages(str(form, "images"), str(form, "alt"));
+    const imagesBefore = linesToImages(str(form, "imagesBefore"), str(form, "alt"));
     await db.admin.updateVariant(sku, {
       price: requiredPrice(str(form, "price")),
       compareAtPrice: optionalMoney(str(form, "compareAtPrice")),
       // Không sửa ô tồn kho thì không ghi: khách có thể vừa đặt máy trong lúc trang này đang mở
       stock: stock === stockBefore ? undefined : { from: stockBefore, to: stock },
-      images: linesToImages(str(form, "images"), str(form, "alt")),
+      // Không sửa ô ảnh (hoặc form không có ô ảnh) thì không ghi: ảnh có thể vừa được đổi ở chỗ khác
+      images: JSON.stringify(images) === JSON.stringify(imagesBefore) ? undefined : images,
     });
     refreshShop();
     return `Đã lưu ${sku}`;

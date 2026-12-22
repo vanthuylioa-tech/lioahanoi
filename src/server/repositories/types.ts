@@ -51,7 +51,8 @@ export interface VariantUpdate {
   compareAtPrice: number | null;
   /** Bỏ trống = giữ nguyên. `from` là số lúc mở trang: kho đã khác đi thì báo lỗi thay vì ghi đè. */
   stock?: { from: number | null; to: number | null };
-  images: ProductImage[];
+  /** Bỏ trống = giữ nguyên ảnh đang có */
+  images?: ProductImage[];
 }
 
 /** Phần nội dung sửa được ở trang quản trị: chữ, ảnh 360°, 3D, video */

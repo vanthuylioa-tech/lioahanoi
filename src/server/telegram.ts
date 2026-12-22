@@ -78,13 +78,32 @@ export async function telegramStatus(): Promise<TelegramStatus> {
   }
 }
 
+/** Telegram từ chối tin dài quá 4096 ký tự */
+const MAX_MESSAGE = 4096;
+
+/** Cắt tin dài thành nhiều tin, ưu tiên cắt ở chỗ xuống dòng để không đứt giữa tên máy */
+export function splitMessage(text: string, max = MAX_MESSAGE) {
+  const parts: string[] = [];
+  let rest = text;
+  while (rest.length > max) {
+    const newline = rest.lastIndexOf("\n", max);
+    const cut = newline > 0 ? newline : max;
+    parts.push(rest.slice(0, cut));
+    rest = rest.slice(newline > 0 ? cut + 1 : cut);
+  }
+  return [...parts, rest].filter((part) => part.trim());
+}
+
 export async function sendTelegramMessage(chatId: string, text: string, replyTo?: number) {
-  await callTelegram("sendMessage", {
-    chat_id: chatId,
-    text,
-    disable_web_page_preview: true,
-    ...(replyTo && { reply_parameters: { message_id: replyTo, allow_sending_without_reply: true } }),
-  });
+  // Gửi lần lượt để các phần đến đúng thứ tự
+  for (const [i, part] of splitMessage(text).entries()) {
+    await callTelegram("sendMessage", {
+      chat_id: chatId,
+      text: part,
+      disable_web_page_preview: true,
+      ...(replyTo && i === 0 && { reply_parameters: { message_id: replyTo, allow_sending_without_reply: true } }),
+    });
+  }
 }
 
 /** Thả cảm xúc vào tin để kỹ thuật viên biết web đã nhận, không thêm tin nhắn làm rối nhóm */

@@ -35,6 +35,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ sl
           <ActionForm key={v.sku} action={updateVariantAction} className="flex flex-col gap-3 rounded-xl border border-line p-3">
             <input type="hidden" name="sku" value={v.sku} />
             <input type="hidden" name="alt" value={p.name} />
+            <input type="hidden" name="imagesBefore" value={imagesToLines(v.images)} />
             <input type="hidden" name="stockBefore" value={v.stock ?? ""} />
             <b className="text-sm">
               {v.sku} · {conditions[v.condition].label}

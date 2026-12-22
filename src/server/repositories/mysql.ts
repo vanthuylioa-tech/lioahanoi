@@ -465,9 +465,12 @@ export const mysqlRepositories: Repositories = {
     updateVariant: async (sku, u) => {
       const db = await ready();
       const [res] = await db.execute<ResultSetHeader>(
-        `UPDATE product_variants SET price = ?, compare_at_price = ?, images = ?${u.stock ? ", stock = ?" : ""}
+        `UPDATE product_variants SET price = ?, compare_at_price = ?${u.images ? ", images = ?" : ""}${u.stock ? ", stock = ?" : ""}
          WHERE sku = ?${u.stock ? " AND stock <=> ?" : ""}`,
-        [u.price, u.compareAtPrice, json(u.images), ...(u.stock ? [u.stock.to, sku, u.stock.from] : [sku])],
+        [
+          u.price, u.compareAtPrice, ...(u.images ? [json(u.images)] : []),
+          ...(u.stock ? [u.stock.to, sku, u.stock.from] : [sku]),
+        ],
       );
       if (res.affectedRows === 0) {
         const [rows] = await db.execute<RowDataPacket[]>("SELECT stock FROM product_variants WHERE sku = ?", [sku]);
