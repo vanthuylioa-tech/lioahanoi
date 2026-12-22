@@ -10,8 +10,11 @@ const product = {
 let post: object | null;
 let found: { product: typeof product; published: boolean };
 
+const setProductPublished = vi.fn();
+const revalidatePath = vi.fn();
+vi.mock("next/cache", () => ({ revalidatePath }));
 vi.mock("@/server/repositories", () => ({
-  db: { inbox: { get: async () => post }, admin: { getProductForEdit: async () => found } },
+  db: { inbox: { get: async () => post }, admin: { getProductForEdit: async () => found, setProductPublished } },
 }));
 const { POST } = await import("./route");
 
@@ -24,6 +27,8 @@ const call = (body: object = {}, key = KEY) =>
 
 beforeEach(() => {
   sent.length = 0;
+  setProductPublished.mockClear();
+  revalidatePath.mockClear();
   telegramOk = true;
   post = { id: 5, chatId: "-100", productSlug: "may-a", items: [{ messageId: 41, text: "Giá 15 triệu" }, { messageId: 42, media: {} }] };
   found = { product: { ...product }, published: false };
@@ -39,8 +44,17 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-it("bài đang ẩn: trả lời tin gốc trong nhóm, có link duyệt, giá và điều cần xem lại", async () => {
-  expect((await call({ note: "kích thước lấy từ bảng tra" })).status).toBe(200);
+it("bài xong: cho hiện trên web rồi gửi link, trả lời dưới ảnh máy", async () => {
+  expect((await (await call()).json()).data.published).toBe(true);
+  expect(setProductPublished).toHaveBeenCalledWith("may-a", true);
+  expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
+  expect(sent[0]).toMatchObject({ chat_id: "-100", reply_parameters: { message_id: 42 } });
+  expect(sent[0].text).toContain(`Link bài: ${site.url}/san-pham/may-a`);
+});
+
+it("publish false: giữ ẩn, gửi link duyệt, giá và điều cần xem lại", async () => {
+  expect((await call({ publish: false, note: "kích thước lấy từ bảng tra" })).status).toBe(200);
+  expect(setProductPublished).not.toHaveBeenCalled();
   expect(sent).toHaveLength(1);
   expect(sent[0]).toMatchObject({ chat_id: "-100", reply_parameters: { message_id: 42 } });
   const text = String(sent[0].text);
@@ -67,6 +81,7 @@ it("bài chưa xong, chưa có bài, sai khoá thì không gửi", async () => {
   post = null;
   expect((await call()).status).toBe(404);
   expect((await call({}, "sai")).status).toBe(401);
+  expect(setProductPublished).not.toHaveBeenCalled();
   expect(sent).toHaveLength(0);
 });
 

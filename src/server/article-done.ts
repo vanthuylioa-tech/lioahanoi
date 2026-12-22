@@ -25,6 +25,6 @@ export function articleMessage(product: Pick<Product, "slug" | "name" | "variant
     published
       ? `Link bài: ${site.url}/san-pham/${product.slug}`
       : `Bài đang ẩn. Xem lại và bấm hiện: ${site.url}/quan-tri/san-pham/${product.slug}\nLink bài (mở được sau khi bấm hiện): ${site.url}/san-pham/${product.slug}`,
-    ...(note ? ["", `Cần xem lại: ${note}`] : []),
+    ...(note ? ["", `Cần xem lại: ${note}`, ...(published ? [`Sửa hoặc ẩn bài: ${site.url}/quan-tri/san-pham/${product.slug}`] : [])] : []),
   ].join("\n");
 }

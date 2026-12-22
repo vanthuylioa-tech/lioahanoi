@@ -1,6 +1,6 @@
 ---
 name: viet-bai-telegram
-description: Lấy các máy kỹ thuật viên đăng trong nhóm Telegram "viết bài" của web LIOA Chính Hãng (lioahanoi.com, lioachinhhang.com), xem ảnh, tự tra thông số và kích thước khi tin chỉ có ảnh và giá, viết bài sản phẩm, vẽ mô hình 3D theo ảnh gốc, dựng video giới thiệu, gắn video thợ quay, thêm vào web ở dạng ẩn để chủ shop duyệt, rồi gửi link bài lên nhóm. Dùng khi người dùng bảo viết bài từ Telegram, lấy máy mới từ nhóm, hoặc gõ /viet-bai-telegram.
+description: Lấy các máy kỹ thuật viên đăng trong nhóm Telegram "viết bài" của web LIOA Chính Hãng (lioahanoi.com, lioachinhhang.com), xem ảnh, tự tra thông số và kích thước khi tin chỉ có ảnh và giá, viết bài sản phẩm, vẽ mô hình 3D theo ảnh gốc, dựng video giới thiệu, gắn video thợ quay, đăng lên web, rồi gửi link bài lên nhóm. Dùng khi người dùng bảo viết bài từ Telegram, lấy máy mới từ nhóm, hoặc gõ /viet-bai-telegram.
 ---
 
 # Viết bài từ nhóm Telegram "viết bài"
@@ -8,7 +8,7 @@ description: Lấy các máy kỹ thuật viên đăng trong nhóm Telegram "vi�
 Kỹ thuật viên đăng ảnh, video và ghi chú từng máy vào nhóm. Web (bot @LIOA_Cu_Don_Hang_bot) đã lưu
 sẵn mỗi máy thành một "tin" có ảnh trên web (CONTENT_API_URL). Việc của Claude, **mỗi máy đủ cả 4 phần**:
 
-1. Bài viết (thêm sản phẩm ẩn qua API)
+1. Bài viết (thêm sản phẩm qua API)
 2. Mô hình 3D vẽ theo ảnh gốc của máy
 3. Video giới thiệu dựng từ mô hình 3D và ảnh thật
 4. Video thợ quay (nếu tin có video): gắn vào bài, đứng trước video giới thiệu
@@ -136,7 +136,7 @@ Các trường (POST `/api/content/products`):
 - `videos`: **tin có video thì bắt buộc đưa vào**, mỗi video `{src:"/media/video/...", poster:<ảnh đầu của tin>, title}`;
   title nói rõ nội dung, ví dụ "Video máy chạy thực tế LIOA DRI 10kVA". Video giới thiệu dựng ở bước 6 tự hiện
   sau các video này, không đưa vào `videos`.
-- `published`: để `false` (mặc định). Chỉ đặt `true` khi người dùng bảo đăng luôn.
+- `published`: để `false`. Bài chỉ ẩn trong lúc chưa có 3D và video, để khách không gặp bài dở; bước 8 tự cho hiện.
 
 Ghi payload ra file JSON trong scratchpad rồi gửi:
 
@@ -205,27 +205,29 @@ Bài viết, hồ sơ 3D, ảnh 3D và video của máy từ Telegram đều n�
 Không commit, không đẩy git.
 `git status` sau khi làm xong phải sạch như trước.
 
-## 8. Gửi link lên nhóm Telegram rồi báo lại
+## 8. Cho hiện trên web, gửi link lên nhóm Telegram rồi báo lại
 
-**Máy nào viết xong thì gửi link lên nhóm "viết bài" ngay**, không đợi xong cả loạt. Xong nghĩa là đủ bài, 3D, video và đã
-tự xem lại. Bot trả lời đúng tin gốc của máy đó, có tên máy, giá, link duyệt và link bài:
+Chủ shop muốn **đăng luôn, không để ẩn chờ duyệt** (22/12/2026). Một lệnh làm cả hai việc: cho bài hiện và gửi link.
+**Máy nào viết xong thì gọi lệnh này ngay**, không đợi xong cả loạt. Xong nghĩa là đủ bài, 3D, video và đã
+tự xem lại. Bot trả lời đúng tin gốc của máy đó, có tên máy, giá và link bài:
 
 ```bash
 curl -s -X POST "$CONTENT_API_URL/api/content/telegram/<id tin>/bao-xong" -H "Authorization: Bearer $CONTENT_API_KEY" \
-  -H 'Content-Type: application/json' --data-binary @xong.json    # {"note": "…"} hoặc {}
+  -H 'Content-Type: application/json' --data-binary @xong.json    # {"note": "…"} hoặc {}; giữ ẩn: thêm "publish": false
 ```
 
 - `note`: một câu ngắn về điều cần xem lại (số tự tra và nguồn, ảnh cần chụp lại). Không có thì gửi `{}`.
   Cả nhóm đọc được: không ghi khoá API, số điện thoại khách, giá nhập.
+- Gọi xong thì mở link bài xem đã hiện chưa (HTTP 200, đúng giá, có video).
+- Chỉ giữ ẩn (`"publish": false`) khi người dùng bảo.
 - Mỗi máy gọi **một lần**: gọi lại là nhóm nhận thêm một tin. Chỉ gọi lại khi lệnh báo lỗi.
 - Lỗi 409: bài còn thiếu phần ghi trong lỗi, làm nốt rồi gửi. Lỗi 502: Telegram không nhận, báo người dùng, không thử quá 2 lần.
 - Tin bỏ qua, tin nghi trùng, tin đang chờ hỏi thì không gửi.
 
 Sau đó báo cho người dùng ở đây:
 
-Mỗi máy một dòng: tên máy, giá, có mấy video (thợ quay + giới thiệu), link `adminUrl` để duyệt. Nhắc: sản phẩm
-đang ẩn, vào trang quản trị → Sản phẩm, xem lại bài, 3D, video rồi bấm hiện.
+Mỗi máy một dòng: tên máy, giá, có mấy video (thợ quay + giới thiệu), link bài đang hiện trên web.
 Máy nào có **số tự tra**: ghi ngay dưới dòng của máy đó, số nào, lấy ở đâu (tên trang hoặc "bảng tra"),
-để chủ shop so với máy thật trước khi bấm hiện. Người dùng bảo đăng luôn thì nêu các số này cho họ xem trước rồi mới đăng.
+để chủ shop so với máy thật, sai thì sửa hoặc ẩn ở trang quản trị.
 Ô nào tra không ra, ảnh đại diện nào cần chụp lại thì liệt kê để người dùng hỏi kỹ thuật viên.
 Tin nghi trùng: ghi riêng, kèm link máy đã có và đang chờ người dùng quyết.
