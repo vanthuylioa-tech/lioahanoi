@@ -65,7 +65,7 @@ export function FlashSale({
   );
 }
 
-function Countdown({ endsAt }: { endsAt: string }) {
+export function Countdown({ endsAt }: { endsAt: string }) {
   const end = new Date(endsAt).getTime();
   const [left, setLeft] = useState<number | null>(null);
 

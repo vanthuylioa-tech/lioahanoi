@@ -7,6 +7,7 @@ import { BannerSlide, Slide } from "@/components/home/hero-slides";
 import { FactoryArt, HouseArt, ShopArt } from "@/components/home/need-art";
 import { HeroCarousel } from "@/components/home/hero-carousel";
 import { FlashSale } from "@/components/home/flash-sale";
+import { NoelSale } from "@/components/home/noel-sale";
 import { ShopShell } from "@/components/layout/shop-shell";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { FaqList } from "@/components/ui/faq-list";
@@ -15,7 +16,8 @@ import { JsonLd } from "@/components/ui/json-ld";
 import { SectionTitle } from "@/components/ui/section-title";
 import { StoreCards } from "@/components/ui/store-cards";
 import { homeFaq } from "@/content/faq";
-import { site } from "@/content/site";
+import { pickNoelItems } from "@/content/noel";
+import { site, usedSiteUrl } from "@/content/site";
 import { formatShortVnd } from "@/lib/format";
 import { spreadCapacities } from "@/lib/popularity";
 import { homeSchema } from "@/lib/structured-data";
@@ -164,6 +166,20 @@ export default async function HomePage() {
               </Link>
             ))}
           </nav>
+
+          <NoelSale items={pickNoelItems(available)}>
+            <a
+              href={usedSiteUrl("noel", "/#noel")}
+              className="group flex flex-col justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 p-4 text-white no-underline transition-colors hover:bg-white/15 md:rounded-[18px] lg:p-6"
+            >
+              <span className="text-sm font-semibold text-volt">{site.usedSite.name}</span>
+              <b className="text-lg leading-6 lg:text-2xl lg:leading-8">Muốn rẻ hơn? Xem máy cũ dịp Noel</b>
+              <span className="text-sm leading-5 text-white/90">5, 7,5 và 10kVA đã qua sử dụng, chạy tải trước khi giao.</span>
+              <span className="pt-1 text-sm font-bold">
+                Sang lioacu.com <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
+              </span>
+            </a>
+          </NoelSale>
 
           <Finder items={available.map(({ phase, kva }) => ({ phase, kva }))} />
 

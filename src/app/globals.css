@@ -180,6 +180,20 @@
       linear-gradient(135deg, #1d58ad, #0f2d5e);
   }
 
+  /* Nền khu Sale Noel (src/components/home/noel-sale.tsx) */
+  .panel-noel {
+    background:
+      radial-gradient(80% 90% at 90% 0%, rgb(255 214 120 / 0.16), transparent 60%),
+      linear-gradient(150deg, #12614a, #0a3a2d);
+  }
+  .snowflake {
+    position: absolute;
+    top: -10px;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.55);
+    animation: snow linear infinite;
+  }
+
   /* Vệt sáng lướt qua nút hoặc dải màu */
   .sheen {
     position: relative;
@@ -221,6 +235,9 @@
 }
 .hero-float { animation: hero-float 5s ease-in-out infinite; }
 
+@keyframes snow {
+  to { transform: translate(24px, 900px); }
+}
 @keyframes rise {
   from { opacity: 0; transform: translateY(24px); }
 }
