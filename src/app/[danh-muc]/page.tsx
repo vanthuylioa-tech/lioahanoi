@@ -2,15 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CatalogView } from "@/components/catalog/catalog-view";
+import { CapacityLinks } from "@/components/catalog/capacity-links";
 import { CategoryHero } from "@/components/catalog/category-hero";
 import { PageBody } from "@/components/layout/page-hero";
 import { ShopShell } from "@/components/layout/shop-shell";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
+import { FaqList } from "@/components/ui/faq-list";
 import { Icon } from "@/components/ui/icons";
+import { JsonLd } from "@/components/ui/json-ld";
 import { SectionTitle } from "@/components/ui/section-title";
 import { getArticle } from "@/content/articles";
 import { getCategory } from "@/content/categories";
+import { onePhaseFaq, threePhaseFaq } from "@/content/faq";
 import { usedSiteUrl } from "@/content/site";
+import { capacityGroups, categoryMeta, pageTitle } from "@/lib/seo";
+import { itemListSchema } from "@/lib/structured-data";
 import { getCategoryListing } from "@/server/catalog";
 
 export const revalidate = 600;
@@ -27,9 +33,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const category = getCategory((await params)["danh-muc"]);
   if (!category) return {};
+  const { title, description } = categoryMeta(category, await getCategoryListing(category.slug));
   return {
-    title: category.name,
-    description: category.description,
+    title: pageTitle(title),
+    description,
     alternates: { canonical: `/${category.slug}` },
   };
 }
@@ -65,6 +72,8 @@ export default async function CategoryPage({ params }: Props) {
           </div>
         )}
 
+        <CapacityLinks title={`Giá ${category.name} theo công suất`} groups={capacityGroups(category, items)} />
+
         {category.guide && (
           <section className="grid gap-5 rounded-[24px] border border-line bg-white p-5 lg:grid-cols-[1fr_300px] lg:gap-10 lg:p-8">
             <div className="flex flex-col gap-3">
@@ -94,6 +103,14 @@ export default async function CategoryPage({ params }: Props) {
             </div>
           </section>
         )}
+
+        {category.capacityName && (
+          <section className="flex flex-col gap-4">
+            <SectionTitle eyebrow="Giải đáp">Câu hỏi thường gặp</SectionTitle>
+            <FaqList items={category.slug.includes("3-pha") ? threePhaseFaq : onePhaseFaq} />
+          </section>
+        )}
+        {items.length > 0 && <JsonLd data={itemListSchema(items, category.name)} />}
         </PageBody>
       </main>
     </ShopShell>

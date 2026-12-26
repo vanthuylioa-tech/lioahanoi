@@ -3,6 +3,7 @@ import { articles } from "@/content/articles";
 import { categories } from "@/content/categories";
 import { policies } from "@/content/policies";
 import { site } from "@/content/site";
+import { capacityGroups, isIndexable } from "@/lib/seo";
 import { getCategoryListing } from "@/server/catalog";
 import { db } from "@/server/repositories";
 
@@ -11,10 +12,12 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = await db.catalog.listProducts();
-  const filled = await Promise.all(categories.map(async (c) => ((await getCategoryListing(c.slug)).length > 0 ? c : null)));
+  const listings = await Promise.all(categories.map(async (c) => ({ c, items: await getCategoryListing(c.slug) })));
   const paths = [
     "",
-    ...filled.flatMap((c) => (c ? [`/${c.slug}`] : [])),
+    ...listings.flatMap(({ c, items }) =>
+      items.length > 0 ? [`/${c.slug}`, ...capacityGroups(c, items).filter(isIndexable).map((g) => g.href)] : [],
+    ),
     ...products.map((p) => `/san-pham/${p.slug}`),
     "/bang-gia",
     "/cua-hang",

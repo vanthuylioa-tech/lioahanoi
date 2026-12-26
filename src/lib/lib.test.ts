@@ -12,6 +12,7 @@ import { buildMerchantFeed } from "./merchant-feed";
 import { normalizePhone, toE164 } from "./phone";
 import { resolveOldUrl } from "./redirects";
 import { orderSchema } from "./schemas";
+import { capacityFaq, capacityGroups, capacityMeta, capacitySlug, categoryMeta, pageTitle, parseCapacitySlug } from "./seo";
 import type { ListingItem } from "./types";
 
 const items = seedProducts.flatMap(toListing);
@@ -240,4 +241,32 @@ it("chưa có đúng cỡ thì gợi ý cỡ lớn hơn gần nhất, không g�
 it("bài tư vấn: link trỏ đúng trang, slug không trùng", () => {
   expect(new Set(articles.map((a) => a.slug)).size).toBe(articles.length);
   for (const slug of categories.flatMap((c) => c.guide?.articles ?? [])) expect(articles.map((a) => a.slug)).toContain(slug);
+});
+
+describe("SEO", () => {
+  const onePhase = categories.find((c) => c.slug === "on-ap-lioa-1-pha")!;
+  const list = items.filter((i) => i.categorySlug === onePhase.slug);
+  it("địa chỉ trang công suất đọc và ghi khớp nhau, viết sai dạng thì không nhận", () => {
+    for (const kva of [0.5, 3, 7.5, 10, 1000]) expect(parseCapacitySlug(capacitySlug(kva))).toBe(kva);
+    for (const bad of ["10", "010kva", "10-0kva", "0kva", "10kva-cu", "abc", ""]) expect(parseCapacitySlug(bad)).toBeNull();
+  });
+  it("nhóm công suất bỏ máy hết hàng, không bị coi là URL cũ", () => {
+    const groups = capacityGroups(onePhase, [...list, { ...list[0], kva: 99, stock: 0 }]);
+    expect(groups.length).toBeGreaterThan(0);
+    expect(groups.map((g) => g.kva)).toEqual([...new Set(list.filter((i) => i.stock !== 0).map((i) => i.kva))].sort((a, b) => a! - b!));
+    for (const g of groups) expect(resolveOldUrl(g.href)).toBeNull();
+  });
+  it("tiêu đề, mô tả lấy giá thấp nhất của máy còn hàng; danh mục trống không ra Infinity", () => {
+    const cheap = { ...list[0], price: 1_500_000 };
+    expect(categoryMeta(onePhase, [...list, cheap]).title).toContain("giá từ 1,5tr");
+    expect(categoryMeta(onePhase, [...list, { ...cheap, stock: 0 }]).title).not.toContain("1,5tr");
+    for (const meta of [categoryMeta(onePhase, []), capacityMeta(onePhase, 10, [])]) {
+      expect(`${meta.title} ${meta.description}`).not.toMatch(/Infinity|NaN|undefined/);
+    }
+    expect(JSON.stringify(capacityFaq(onePhase, 10, []))).not.toMatch(/Infinity|NaN|undefined/);
+  });
+  it("tiêu đề dài bỏ tên web để Google không cắt mất chữ chính", () => {
+    expect(pageTitle("Bảng giá")).toBe("Bảng giá");
+    expect(pageTitle("x".repeat(80))).toEqual({ absolute: "x".repeat(80) });
+  });
 });

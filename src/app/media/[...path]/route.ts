@@ -1,6 +1,32 @@
 import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
 import { Readable } from "node:stream";
+import { isImageWidth } from "@/lib/image-sizes";
+import { imageVariant, type VariantFormat } from "@/server/image-variants";
 import { resolveMediaFile } from "@/server/media";
+
+const stream = (file: string, range?: { start: number; end: number }) =>
+  Readable.toWeb(createReadStream(file, range)) as ReadableStream<Uint8Array>;
+
+/** Ảnh thu nhỏ /media/…?w=640: AVIF nếu trình duyệt đọc được, không thì WebP. null nếu ảnh gốc không nén được. */
+async function resized(request: Request, source: string, width: number) {
+  const format: VariantFormat = request.headers.get("accept")?.includes("image/avif") ? "avif" : "webp";
+  try {
+    const file = await imageVariant(source, width, format);
+    return new Response(stream(file), {
+      headers: {
+        "Content-Type": `image/${format}`,
+        "Content-Length": String((await stat(file)).size),
+        "Cache-Control": "public, max-age=31536000, immutable",
+        Vary: "Accept",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  } catch (error) {
+    console.error("Không nén được ảnh, trả ảnh gốc", source, error);
+    return null;
+  }
+}
 
 /**
  * Phát file tải lên từ MEDIA_DIR. Hỗ trợ Range để tua video và để trình xem 3D tải dần.
@@ -9,6 +35,13 @@ import { resolveMediaFile } from "@/server/media";
 export async function GET(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const found = await resolveMediaFile((await params).path);
   if (!found) return new Response("Không có file", { status: 404 });
+
+  const width = new URL(request.url).searchParams.get("w");
+  if (width !== null && found.mime.startsWith("image/")) {
+    if (!isImageWidth(Number(width))) return new Response("Cỡ ảnh không hợp lệ", { status: 400 });
+    const small = await resized(request, found.file, Number(width));
+    if (small) return small;
+  }
 
   const headers = new Headers({
     "Content-Type": found.mime,
@@ -35,6 +68,5 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
   }
   headers.set("Content-Length", String(end - start + 1));
 
-  const stream = Readable.toWeb(createReadStream(found.file, { start, end })) as ReadableStream<Uint8Array>;
-  return new Response(stream, { status: range && (range[1] || range[2]) ? 206 : 200, headers });
+  return new Response(stream(found.file, { start, end }), { status: range && (range[1] || range[2]) ? 206 : 200, headers });
 }

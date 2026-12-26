@@ -25,14 +25,23 @@ export interface GoogleReviews {
   quotes: { author: string; context: string; text: string }[];
 }
 
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://lioahanoi.com").replace(/\/$/, "");
+
+/**
+ * Cùng một bộ code chạy hai tên miền. lioahanoi.com nói với khách Hà Nội, lioachinhhang.com nói với khách
+ * cả nước: hai web giống hệt nhau thì Google chỉ giữ lại một.
+ */
+export const isHanoiSite = new URL(siteUrl).hostname === "lioahanoi.com";
+
 export const site = {
-  name: "LIOA Chính Hãng",
+  name: isHanoiSite ? "LIOA Hà Nội" : "LIOA Chính Hãng",
   /** Chữ đứng cạnh logo LiOA: logo đã có chữ LiOA nên không ghi lại */
-  logoText: "Chính Hãng",
+  logoText: isHanoiSite ? "Hà Nội" : "Chính Hãng",
   legalName: "Công ty TNHH Thương mại và Sản xuất Nhật Linh",
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://lioahanoi.com").replace(/\/$/, ""),
-  description:
-    "Ổn áp, biến áp LIOA chính hãng, hàng mới 100% nguyên đai nguyên kiện. Giá chiết khấu, giao hàng toàn quốc, xem máy tại 3 cửa hàng Hà Nội.",
+  url: siteUrl,
+  description: isHanoiSite
+    ? "Cửa hàng ổn áp, biến áp LIOA tại Hà Nội: Hà Đông, 1031 Giải Phóng, KĐT Thanh Hà. Hàng mới 100%, xem máy chạy thử tại chỗ, giao và lắp tận nơi."
+    : "Ổn áp, biến áp LIOA chính hãng, hàng mới 100% nguyên đai nguyên kiện. Giá chiết khấu, giao hàng toàn quốc, xem máy tại 3 cửa hàng Hà Nội.",
 
   hotline: { display: "0988 230 699", tel: "+84988230699" },
   hotline2: { display: "0943 330 240", tel: "+84943330240" },

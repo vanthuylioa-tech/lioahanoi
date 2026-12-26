@@ -5,6 +5,8 @@ export interface Category {
   /** Tên ngắn trên menu */
   navName: string;
   description: string;
+  /** Tên trang theo công suất, ví dụ "Ổn áp LIOA {kva} 1 pha"; không khai báo thì danh mục không có trang này */
+  capacityName?: string;
   /** Danh mục ảo: gom máy có cờ thanh lý từ mọi danh mục */
   clearanceOnly?: boolean;
   guide?: { title: string; body: string[]; articles?: string[] };
@@ -15,6 +17,7 @@ export const categories: Category[] = [
     slug: "on-ap-lioa-1-pha",
     name: "Ổn áp LIOA 1 pha",
     navName: "Ổn áp 1 pha",
+    capacityName: "Ổn áp LIOA {kva} 1 pha",
     description: "Hàng mới 100% chính hãng cho gia đình, cửa hàng, văn phòng.",
     guide: {
       title: "Ổn áp LIOA 1 pha – chọn sao cho đúng?",
@@ -27,8 +30,9 @@ export const categories: Category[] = [
   },
   {
     slug: "on-ap-3-pha-kho",
-    name: "Ổn áp 3 pha khô",
+    name: "Ổn áp LIOA 3 pha khô",
     navName: "Ổn áp 3 pha khô",
+    capacityName: "Ổn áp LIOA 3 pha {kva}",
     description: "Ổn áp 3 pha 380V cho nhà xưởng, toà nhà. Khảo sát tải trước khi báo giá.",
     guide: {
       title: "Chọn ổn áp 3 pha khô cho xưởng",
@@ -39,7 +43,7 @@ export const categories: Category[] = [
   },
   {
     slug: "on-ap-3-pha-ngam-dau",
-    name: "Ổn áp 3 pha ngâm dầu",
+    name: "Ổn áp LIOA 3 pha ngâm dầu",
     navName: "Ổn áp 3 pha ngâm dầu",
     description: "Ổn áp công suất lớn, làm mát bằng dầu cho nhà máy và dây chuyền sản xuất.",
   },
@@ -57,7 +61,7 @@ export const categories: Category[] = [
   },
   {
     slug: "gia-thanh-ly",
-    name: "Ổn áp giá thanh lý",
+    name: "Ổn áp LIOA giá thanh lý",
     navName: "Giá thanh lý",
     description: "Máy thanh lý, số lượng có hạn. Đã kiểm tra tải trước khi giao.",
     clearanceOnly: true,

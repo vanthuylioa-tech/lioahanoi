@@ -7,6 +7,32 @@ import type { ListingItem, Product } from "./types";
 
 const abs = (path: string) => new URL(path, site.url).toString();
 
+/** Danh sách link sản phẩm của một trang danh mục; mỗi sản phẩm một lần, dùng địa chỉ canonical */
+export function itemListSchema(items: ListingItem[], name: string) {
+  const names = new Map(items.map((i) => [i.href.split("?")[0], i.name]));
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    numberOfItems: names.size,
+    itemListElement: [...names].map(([path, itemName], i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: itemName,
+      url: abs(path),
+    })),
+  };
+}
+
+/** Phí giao hàng cho Google: chỉ khai báo khi web thật sự miễn phí giao hàng */
+const shippingDetails = site.freeShipping && {
+  shippingDetails: {
+    "@type": "OfferShippingDetails",
+    shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "VND" },
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: "VN" },
+  },
+};
+
 export function breadcrumbSchema(items: { name: string; href: string }[]) {
   return {
     "@context": "https://schema.org",
@@ -88,6 +114,7 @@ export function localBusinessSchema() {
         addressRegion: "Hà Nội",
         addressCountry: "VN",
       },
+      image: abs("/icon.png"),
       hasMap: storeDirectionsUrl(store),
     })),
   };
@@ -129,6 +156,7 @@ export function productSchema(product: Product) {
       itemCondition: conditions[v.condition].schema,
       availability: v.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
       seller: { "@type": "Organization", name: site.name },
+      ...shippingDetails,
     })),
   };
 }

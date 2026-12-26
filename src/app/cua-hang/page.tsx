@@ -4,12 +4,12 @@ import { SimplePage } from "@/components/layout/simple-page";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
 import { JsonLd } from "@/components/ui/json-ld";
-import { site, storeAddress, storeDirectionsUrl } from "@/content/site";
+import { isHanoiSite, site, storeAddress, storeDirectionsUrl } from "@/content/site";
 import { localBusinessSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
-  title: "Cửa hàng & liên hệ",
-  description: `3 cửa hàng ${site.name} tại Hà Nội: Hà Đông, 1031 Giải Phóng, KĐT Thanh Hà. Mở cửa tất cả các ngày.`,
+  title: isHanoiSite ? "3 cửa hàng ổn áp LIOA ở Hà Nội: địa chỉ, chỉ đường" : "Cửa hàng ổn áp LIOA chính hãng, địa chỉ xem máy",
+  description: `3 cửa hàng ổn áp LIOA tại Hà Nội: Hà Đông, 1031 Giải Phóng, KĐT Thanh Hà. Mở cửa tất cả các ngày.`,
   alternates: { canonical: "/cua-hang" },
 };
 

@@ -17,7 +17,7 @@ import { SectionTitle } from "@/components/ui/section-title";
 import { StoreCards } from "@/components/ui/store-cards";
 import { homeFaq } from "@/content/faq";
 import { pickNoelItems } from "@/content/noel";
-import { site, usedSiteUrl } from "@/content/site";
+import { isHanoiSite, site, usedSiteUrl } from "@/content/site";
 import { formatShortVnd } from "@/lib/format";
 import { spreadCapacities } from "@/lib/popularity";
 import { homeSchema } from "@/lib/structured-data";
@@ -103,11 +103,13 @@ export default async function HomePage() {
             <HeroCarousel>
               <Slide art={<StabilizerArt />}>
                 <h1 className="text-[28px] leading-[36px] font-extrabold md:text-[40px] md:leading-[48px] lg:text-5xl lg:leading-[56px]">
-                  Ổn áp LIOA chính hãng — <span className="text-volt">hàng mới 100%, giá chiết khấu</span>
+                  {isHanoiSite ? "Ổn áp LIOA tại Hà Nội" : "Ổn áp LIOA chính hãng"} —{" "}
+                  <span className="text-volt">{isHanoiSite ? "hàng mới 100%, xem máy tại cửa hàng" : "hàng mới 100%, giá chiết khấu"}</span>
                 </h1>
                 <p className="max-w-[540px] text-[15px] leading-6 text-white/85 md:text-lg md:leading-7">
-                  Nguyên đai nguyên kiện, đủ dòng 1 pha, 3 pha, biến áp. Xem máy tại {site.stores.length} cửa hàng Hà Nội hoặc
-                  nhận video chạy tải qua Zalo.
+                  {isHanoiSite
+                    ? `${site.stores.length} cửa hàng: ${site.stores.map((s) => s.shortAddress).join("; ")}. Cắm tải chạy thử tại chỗ, giao và lắp tận nơi.`
+                    : `Nguyên đai nguyên kiện, đủ dòng 1 pha, 3 pha, biến áp. Xem máy tại ${site.stores.length} cửa hàng Hà Nội hoặc nhận video chạy tải qua Zalo.`}
                 </p>
                 <div className="hidden gap-3 md:flex">
                   <CallLink placement="hero" className="btn sheen h-13 btn-white">

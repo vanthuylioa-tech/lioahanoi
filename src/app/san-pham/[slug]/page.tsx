@@ -23,6 +23,7 @@ import { shippingText, site, warrantyText } from "@/content/site";
 import { formatInputRange, formatKva, formatVnd } from "@/lib/format";
 import { machineOf } from "@/lib/machine/look";
 import { hasRealVideo, stillOf, videosOf } from "@/lib/product-media";
+import { pageTitle } from "@/lib/seo";
 import { productSchema, videoSchemas } from "@/lib/structured-data";
 import { getProduct, getRelated } from "@/server/catalog";
 
@@ -45,13 +46,22 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await loadProduct((await params).slug);
   if (!product) return {};
+  const image = product.variants[0]?.images[0];
   const from = Math.min(...product.variants.map((v) => v.price));
   const description = `${product.headline}. Giá từ ${formatVnd(from)}, đã test tải, xem máy tại 3 cửa hàng Hà Nội.`;
   return {
-    title: product.headline,
+    title: pageTitle(product.headline),
     description,
     alternates: { canonical: `/san-pham/${product.slug}` },
-    openGraph: { title: product.headline, description, images: product.variants[0]?.images[0]?.src },
+    openGraph: {
+      siteName: site.name,
+      locale: "vi_VN",
+      type: "website",
+      title: product.headline,
+      description,
+      // Trang tự khai báo openGraph thì Next không lấy ảnh chung của web nữa, nên phải ghi ra
+      images: image?.src ?? "/opengraph-image.png",
+    },
   };
 }
 

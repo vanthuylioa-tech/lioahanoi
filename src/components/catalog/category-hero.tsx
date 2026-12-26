@@ -5,7 +5,7 @@ import { categoryIcons } from "@/content/navigation";
 import { discountPercent, formatShortVnd } from "@/lib/format";
 import type { ListingItem } from "@/lib/types";
 
-function CategoryArt({ category, items }: { category: Category; items: ListingItem[] }) {
+export function CategoryArt({ category, items }: { category: Category; items: ListingItem[] }) {
   if (category.clearanceOnly) {
     return <ClearanceArt discount={Math.max(0, ...items.map((i) => discountPercent(i.price, i.compareAtPrice)))} />;
   }

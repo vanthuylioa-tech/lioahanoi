@@ -9,9 +9,10 @@ import { Icon, type IconName } from "@/components/ui/icons";
 import { SectionTitle } from "@/components/ui/section-title";
 import { StoreCards } from "@/components/ui/store-cards";
 import { repairFaq } from "@/content/faq";
+import { isHanoiSite } from "@/content/site";
 
 export const metadata: Metadata = {
-  title: "Sửa chữa ổn áp LIOA 1 pha, 3 pha",
+  title: isHanoiSite ? "Sửa ổn áp LIOA tại Hà Nội, 1 pha và 3 pha" : "Sửa chữa ổn áp LIOA 1 pha, 3 pha",
   description:
     "Sửa ổn áp LIOA, Standa 1 pha và 3 pha tại Hà Nội. Gửi ảnh, video lỗi qua Zalo để được báo giá trước khi sửa.",
   alternates: { canonical: "/sua-chua-on-ap" },

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import Script from "next/script";
 import type { ReactNode } from "react";
-import { site } from "@/content/site";
+import { isHanoiSite, site } from "@/content/site";
 import { WebMcpTools } from "@/components/webmcp-tools";
 import "./globals.css";
 
@@ -15,7 +15,12 @@ const beVietnam = Be_Vietnam_Pro({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: `Ổn áp LIOA chính hãng, hàng mới 100% | ${site.name}`, template: `%s | ${site.name}` },
+  title: {
+    default: isHanoiSite
+      ? `Ổn áp LIOA tại Hà Nội, hàng mới 100% | ${site.name}`
+      : `Ổn áp LIOA chính hãng, hàng mới 100% | ${site.name}`,
+    template: `%s | ${site.name}`,
+  },
   description: site.description,
   openGraph: { siteName: site.name, locale: "vi_VN", type: "website" },
 };

@@ -7,7 +7,7 @@ import { policies } from "@/content/policies";
 import { site, storeAddress } from "@/content/site";
 
 export const metadata: Metadata = {
-  title: "Giới thiệu",
+  title: { absolute: `Giới thiệu ${site.name}` },
   description: `${site.legalName}: ${site.description}`,
   alternates: { canonical: "/gioi-thieu" },
 };

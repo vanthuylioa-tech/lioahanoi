@@ -3,7 +3,7 @@ import Link from "next/link";
 import { IconArt } from "@/components/layout/page-hero";
 import { SimplePage } from "@/components/layout/simple-page";
 import { JsonLd } from "@/components/ui/json-ld";
-import { shippingText, vatText } from "@/content/site";
+import { isHanoiSite, shippingText, site, vatText } from "@/content/site";
 import { formatInputRange, formatVnd } from "@/lib/format";
 import { groupPriceList } from "@/lib/price-list";
 import { priceListSchema } from "@/lib/structured-data";
@@ -13,7 +13,7 @@ import { getListing } from "@/server/catalog";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Bảng giá ổn áp LIOA chính hãng, hàng mới",
+  title: isHanoiSite ? "Bảng giá ổn áp LIOA tại Hà Nội" : "Bảng giá ổn áp LIOA chính hãng, hàng mới",
   description:
     "Bảng giá ổn áp, biến áp LIOA mới 100% đang có hàng: ổn áp 1 pha, 3 pha, ngâm dầu, biến áp hạ áp. Cập nhật theo kho.",
   alternates: { canonical: "/bang-gia" },
@@ -69,7 +69,7 @@ export default async function PriceListPage() {
           </div>
         </section>
       ))}
-      <JsonLd data={priceListSchema(items, "Bảng giá ổn áp LIOA Chính Hãng", "/bang-gia")} />
+      <JsonLd data={priceListSchema(items, `Bảng giá ổn áp ${site.name}`, "/bang-gia")} />
     </SimplePage>
   );
 }
