@@ -147,6 +147,14 @@ describe.skipIf(!url)("MySQL", async () => {
     await admin.updateVariant(sku, { price: 3_000_000, compareAtPrice: null, images: [] });
     expect((await read()).images).toEqual([]);
     await expect(admin.updateVariant("KHONG-CO", { price: 1, compareAtPrice: null, images: [] })).rejects.toThrow("Không có mã");
+
+    // Đổi giá theo tin Telegram: giữ tồn kho; giá gạch chỉ còn khi vẫn cao hơn giá mới
+    await admin.updateVariant(sku, { price: 3_000_000, compareAtPrice: 4_000_000 });
+    await admin.updateProductMedia(slug, { variantPrices: { [sku]: 2_500_000 } });
+    expect(await read()).toMatchObject({ price: 2_500_000, compareAtPrice: 4_000_000, stock: 1 });
+    await admin.updateProductMedia(slug, { variantPrices: { [sku]: 4_000_000 } });
+    expect(await read()).toMatchObject({ price: 4_000_000, compareAtPrice: null });
+    await expect(admin.updateProductMedia(slug, { variantPrices: { "KHONG-CO": 1 } })).rejects.toThrow("không có loại");
   });
 
   it("lưu nội dung, 3D, video; ẩn sản phẩm thì khách không thấy", async () => {

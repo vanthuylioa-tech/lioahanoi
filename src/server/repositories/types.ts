@@ -80,6 +80,8 @@ export interface ProductMediaUpdate {
   introVideo?: ProductVideo;
   /** Thay toàn bộ ảnh của từng loại máy, theo SKU */
   variantImages?: Record<string, ProductImage[]>;
+  /** Giá bán mới của từng loại máy, theo SKU. Giá gạch không còn cao hơn giá mới thì bỏ */
+  variantPrices?: Record<string, number>;
 }
 
 export type MediaKind = "image" | "model" | "video";

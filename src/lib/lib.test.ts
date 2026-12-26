@@ -11,7 +11,7 @@ import { nextSizeUp, toListing } from "./listing";
 import { buildMerchantFeed } from "./merchant-feed";
 import { normalizePhone, toE164 } from "./phone";
 import { resolveOldUrl } from "./redirects";
-import { orderSchema } from "./schemas";
+import { orderSchema, productMediaSchema } from "./schemas";
 import { capacityFaq, capacityGroups, capacityMeta, capacitySlug, categoryMeta, pageTitle, parseCapacitySlug } from "./seo";
 import type { ListingItem } from "./types";
 
@@ -268,5 +268,13 @@ describe("SEO", () => {
   it("tiêu đề dài bỏ tên web để Google không cắt mất chữ chính", () => {
     expect(pageTitle("Bảng giá")).toBe("Bảng giá");
     expect(pageTitle("x".repeat(80))).toEqual({ absolute: "x".repeat(80) });
+  });
+});
+
+describe("đổi giá qua API nội dung", () => {
+  it("nhận giá theo SKU, chặn giá 0, giá lẻ, giá dạng chữ và danh sách trống", () => {
+    expect(productMediaSchema.safeParse({ variantPrices: { SP1083: 5_500_000 } }).success).toBe(true);
+    for (const variantPrices of [{ SP1083: 0 }, { SP1083: 5.5 }, { SP1083: "5500000" }, {}])
+      expect(productMediaSchema.safeParse({ variantPrices }).success).toBe(false);
   });
 });

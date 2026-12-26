@@ -592,6 +592,14 @@ export const mysqlRepositories: Repositories = {
           );
           if (res.affectedRows === 0) throw new Error(`Máy ${slug} không có loại ${sku}`);
         }
+        for (const [sku, price] of Object.entries(u.variantPrices ?? {})) {
+          const [res] = await conn.execute<ResultSetHeader>(
+            `UPDATE product_variants SET price = ?, compare_at_price = IF(compare_at_price > ?, compare_at_price, NULL)
+             WHERE product_id = ? AND sku = ?`,
+            [price, price, id, sku],
+          );
+          if (res.affectedRows === 0) throw new Error(`Máy ${slug} không có loại ${sku}`);
+        }
       }),
   },
   inbox: {

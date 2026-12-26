@@ -92,7 +92,7 @@ curl -s -X PATCH "$CONTENT_API_URL/api/content/telegram/<id>" -H "Authorization:
   -H 'Content-Type: application/json' -d '{"status":"bo"}'
 ```
 
-**Trùng máy đã có thì cập nhật ảnh vào bài cũ, không viết bài mới, không hỏi** (chủ shop chốt 22/12/2026). Trước khi viết,
+**Trùng máy đã có thì cập nhật ảnh và giá vào bài cũ, không viết bài mới, không hỏi** (chủ shop chốt 22/12/2026, thêm phần giá 26/12/2026). Trước khi viết,
 so từng tin với máy đã có trên web và với các tin khác đang chờ:
 
 ```bash
@@ -110,12 +110,18 @@ Cập nhật bài cũ:
 1. Đọc bài cũ (`GET /api/content/products/<slug>`), lưu `sku` và danh sách ảnh cũ vào `.data/anh-trung/<slug>-<id tin>.json` để còn trả lại được.
 2. PATCH `/api/content/products/<slug>` với `{"variantImages": {"<sku>": [...]}}`: **ảnh của tin mới đứng đầu, thay ảnh cũ**. Chỉ giữ lại
    ảnh cũ chụp góc mà tin mới không có (mặt sau, ruột máy). Danh sách gửi lên thay cả danh sách cũ, thiếu ảnh nào là mất ảnh đó.
-3. Làm nét, canh thẳng ảnh đại diện mới (bước 2), rồi dựng lại video (bước 6) vì video dùng 2 ảnh đầu của máy.
-4. Nối tin vào bài: PATCH `/api/content/telegram/<id>` với `{"status": "da-viet", "productSlug": "<slug>"}`.
-5. Gửi link lên nhóm như bước 8, thêm `"updated": true`.
+3. **So giá** trong tin với giá đang bán của đúng SKU đó (`variants[].price`). Khác thì đổi theo tin, tăng hay giảm đều đổi:
+   PATCH `/api/content/products/<slug>` với `{"variantPrices": {"<sku>": 5500000}}` (số nguyên, đủ số 0). Web tự bỏ giá gạch nếu
+   không còn cao hơn giá mới. Đọc lại bài để chắc giá đã đổi.
+   - Tin không có giá: giữ giá trên web.
+   - Lệch quá 30%: dễ là đọc nhầm giá tắt hoặc nhầm máy. Đọc lại cả loạt tin (bước 3); vẫn không chắc thì giữ giá cũ và hỏi người dùng.
+   - Hai tin cùng máy ghi hai giá: lấy giá của tin gửi sau.
+4. Làm nét, canh thẳng ảnh đại diện mới (bước 2), rồi dựng lại video (bước 6) vì video dùng 2 ảnh đầu của máy.
+5. Nối tin vào bài: PATCH `/api/content/telegram/<id>` với `{"status": "da-viet", "productSlug": "<slug>"}`.
+6. Gửi link lên nhóm như bước 8, thêm `"updated": true`; có đổi giá thì ghi vào `note`: "đã đổi giá 6.000.000đ thành 5.500.000đ theo tin".
 
-Chỉ đổi ảnh: không sửa chữ, giá, thông số của bài cũ. Giá trong tin khác giá trên web, hoặc bài cũ đang ẩn hay hết hàng: ghi vào `note`
-và báo người dùng (vd. "giá trong tin 8.500.000đ, trên web 8.200.000đ"). Bài cũ đang ẩn thì gửi kèm `"publish": false`.
+Chỉ đổi ảnh và giá: không sửa chữ, thông số của bài cũ. Thông số trong tin khác trên web, hoặc bài cũ đang ẩn hay hết hàng: ghi vào `note`
+và báo người dùng. Bài cũ đang ẩn thì gửi kèm `"publish": false`.
 API báo 409 trùng `slug` cũng là dấu hiệu trùng: kiểm tra như trên trước khi đổi `slug`.
 
 ## 4. Viết bài
@@ -244,4 +250,4 @@ Mỗi máy một dòng: tên máy, giá, có mấy video (thợ quay + giới th
 Máy nào có **số tự tra**: ghi ngay dưới dòng của máy đó, số nào, lấy ở đâu (tên trang hoặc "bảng tra"),
 để chủ shop so với máy thật, sai thì sửa hoặc ẩn ở trang quản trị.
 Ô nào tra không ra, ảnh đại diện nào cần chụp lại thì liệt kê để người dùng hỏi kỹ thuật viên.
-Tin trùng: ghi riêng là đã cập nhật ảnh cho bài nào (link), giá trong tin có khác giá trên web không.
+Tin trùng: ghi riêng là đã cập nhật ảnh cho bài nào (link), giá có đổi không (giá cũ, giá mới).
