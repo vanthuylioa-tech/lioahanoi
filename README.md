@@ -77,7 +77,7 @@ Máy build của Hostinger không nối được MySQL, nên trang chủ, sitema
 
 File tải lên lưu trong `MEDIA_DIR` và phát qua `/media/…`. Giới hạn: ảnh 20 MB, 3D 80 MB, video 300 MB.
 
-**Ảnh thu nhỏ:** `/media/…?w=640` nén từng ảnh một rồi giữ trong `MEDIA_DIR/.cache`, deploy không mất, các web chung
+**Ảnh thu nhỏ:** `/media/…?w=640` nén từng ảnh một trong tiến trình con (nén xong tắt, trả lại RAM) rồi giữ trong `MEDIA_DIR/.cache`, deploy không mất, các web chung
 thư mục chỉ nén một lần. Web tự nén sẵn khi rảnh, sau khi khởi động 1 phút. Xoá `.cache` lúc nào cũng được, web tự nén lại.
 
 **Trang dựng sẵn:** 1 phút sau khi khởi động, web tự mở lần lượt mọi trang trong sitemap để ghi sẵn ra ổ đĩa

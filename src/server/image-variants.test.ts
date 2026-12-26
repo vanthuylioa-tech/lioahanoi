@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, rm, stat, utimes, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readdir, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
@@ -64,4 +64,15 @@ it("nén sẵn bỏ qua thư mục .cache và ảnh hỏng", async () => {
   await warmImageVariants(0);
   const files = await readdir(path.join(root, ".cache/w1080"), { recursive: true });
   expect(files.filter((f) => f.endsWith(".avif"))).toEqual([path.join("image", "2026", "may.webp.avif")]);
+});
+
+it("nén sẵn: khoá cũ của web đã tắt thì bỏ qua, xong thì trả khoá", async () => {
+  const lock = path.join(root, ".cache/.dang-nen");
+  await writeFile(lock, "1");
+  const old = new Date(Date.now() - 10 * 60_000);
+  await utimes(lock, old, old);
+  await rm(path.join(root, ".cache/w1080"), { recursive: true });
+  await warmImageVariants(0);
+  expect(await readdir(path.join(root, ".cache/w1080/image/2026"))).toEqual(["may.webp.avif"]);
+  await expect(access(lock)).rejects.toThrow();
 });
