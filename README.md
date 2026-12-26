@@ -181,8 +181,10 @@ cùng kết quả cho sản phẩm đang hiện, không thấy bản nháp.
 
 ## Google Ads
 
-Web chỉ tải GTM khi đặt `NEXT_PUBLIC_GTM_ID` (không dùng container GTM-T4JJR73 của lioacu). Tạo container mới, gắn
-thẻ Google Ads của tài khoản quảng cáo dành cho web này. Web đẩy các sự kiện sau vào `dataLayer`:
+Web chỉ tải GTM khi đặt `NEXT_PUBLIC_GTM_ID` (không dùng container GTM-T4JJR73 của lioacu). lioahanoi.com và
+lioachinhhang.com dùng chung GTM-NHX9MHL. Chuyển đổi Google Ads trong container: `submit_quote` → Gửi form báo giá,
+bấm link `tel:` trên điện thoại → hotline, bấm link `zalo.me` → zalo. `purchase` chưa gắn thẻ Google Ads, mới gửi sang
+GA4. Web đẩy các sự kiện sau vào `dataLayer`:
 
 | Sự kiện | Dữ liệu kèm |
 | --- | --- |
