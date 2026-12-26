@@ -35,8 +35,6 @@ export const isHanoiSite = new URL(siteUrl).hostname === "lioahanoi.com";
 
 export const site = {
   name: isHanoiSite ? "LIOA Hà Nội" : "LIOA Chính Hãng",
-  /** Chữ đứng cạnh logo LiOA: logo đã có chữ LiOA nên không ghi lại */
-  logoText: isHanoiSite ? "Hà Nội" : "Chính Hãng",
   legalName: "Công ty TNHH Thương mại và Sản xuất Nhật Linh",
   url: siteUrl,
   description: isHanoiSite

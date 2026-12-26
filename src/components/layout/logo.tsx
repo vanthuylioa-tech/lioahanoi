@@ -1,20 +1,16 @@
 import Link from "next/link";
 import { site } from "@/content/site";
 
-/** Logo LiOA vẽ lại theo nét trên lioacu.com, không khung */
+/** Logo riêng của cửa hàng: đồng hồ điện và tia sét. Cùng hình với src/app/icon.png và logo trên Google Ads. */
 export function LogoMark({ className = "", light = false }: { className?: string; light?: boolean }) {
   return (
-    <svg viewBox="8 8 886 366" className={`w-auto shrink-0 ${className}`} aria-hidden="true">
-      <g fill={light ? "#fff" : "#e2383a"} fillRule="evenodd">
-        <path d="M10 25H131V55Q103 55 103 80V222H126Q148 221 162 204L198 158L232 171L196 262H10V230Q36 230 36 205V80Q36 55 10 55Z" />
-        <circle cx="290.5" cy="44" r="34.5" />
-        <path d="M238 99L308 83Q322 81 322 94V203Q322 226 349 226V262H238V230Q264 229 264 205V152Q264 129 238 129Z" />
-        <path d="M489 15A134 126 0 0 1 489 267A134 126 0 0 1 489 15ZM489 54A60 87 0 0 0 489 228A60 87 0 0 0 489 54Z" />
-        <path d="M731 25H787L857 203Q867 229 891 230V262H768V231Q800 230 792 211L781 187H710L700 211Q692 230 731 231V262H622V230Q646 228 656 205ZM745 93L725 144H764Z" />
+    <svg viewBox="0 0 600 600" className={`w-auto shrink-0 ${className}`} aria-hidden="true">
+      <circle cx="300" cy="300" r={light ? 284 : 290} fill="#0f3d8c" stroke="#fff" strokeWidth={light ? 20 : 0} />
+      <g fill="none" strokeWidth="44" strokeLinecap="round">
+        <path d="M135.5 395A190 190 0 1 1 464.5 395" stroke="#fff" />
+        <path d="M441.2 172.9A190 190 0 0 1 464.5 395" stroke="#d8262b" />
       </g>
-      <text x="12" y="367" fill={light ? "#fff" : "#17509f"} fontFamily="Arial, Helvetica, sans-serif" fontSize="72" fontWeight="700" textLength="656" lengthAdjust="spacingAndGlyphs">
-        For now &amp; Forever!
-      </text>
+      <path d="M331.9 173L224.6 341.2H291.3L265.2 463L375.4 283.2H308.7Z" fill="#ffc21a" />
     </svg>
   );
 }
@@ -24,7 +20,7 @@ export function Logo({ tagline = false, href = "/" }: { tagline?: boolean; href?
     <>
       <LogoMark className="h-10 md:h-11 lg:h-13" />
       <span className="flex flex-col leading-[1.15]">
-        <b className="text-[17px] font-extrabold whitespace-nowrap text-action lg:text-xl">{site.logoText}</b>
+        <b className="text-[17px] font-extrabold whitespace-nowrap text-action lg:text-xl">{site.name}</b>
         {tagline && (
           <span className="hidden text-[11px] font-semibold whitespace-nowrap text-body lg:block">
             Ổn áp · Biến áp chính hãng
